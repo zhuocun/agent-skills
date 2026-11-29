@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Validate the skill files this repository ships.
 
-Every rule enforced here is stated in AGENTS.md ("Skill authoring conventions"
-and "What ships from this repo"). Rules that AGENTS.md describes only loosely
-(a dense description, a one-paragraph role statement, a priority order,
-numbered passes) are deliberately not enforced.
+This script is the canonical definition of the checks it enforces. The
+authoring rules behind them are stated in the skill-optimize skill
+(.agents/skills/skill-optimize/SKILL.md, pass 2), and its
+references/repository-workflow.md summarizes these checks. Rules those texts
+describe only loosely (a dense description, a one-paragraph role statement, a
+priority order, numbered passes) are deliberately not enforced.
 
 Usage:
     python3 scripts/validate_skills.py [--root PATH]
@@ -784,7 +786,7 @@ def main() -> int:
         )
         return 2
 
-    parser = argparse.ArgumentParser(description="Validate .agents/skills/*/SKILL.md against AGENTS.md conventions.")
+    parser = argparse.ArgumentParser(description="Validate .agents/skills/*/SKILL.md against the skill-optimize authoring rules.")
     parser.add_argument("--root", default=".", help="repository root to validate (default: current directory)")
     args = parser.parse_args()
 

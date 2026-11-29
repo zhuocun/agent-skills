@@ -1,0 +1,87 @@
+# Decision records
+
+The owner's standing rulings for this repository, one numbered section each. A record is never edited after it takes effect, except for its status and supersession link; a change takes a new record. Read the applicable records before a judgement about this repository's scope, an exception to a skill-writing rule, a retired skill or how copies are distributed.
+
+| ID | Decision | Status |
+| --- | --- | --- |
+| [D-0001](#d-0001-ensemble-may-name-its-member-skills) | `ensemble` may name its member skills | current |
+| [D-0002](#d-0002-clean-document-is-retired-into-document-editor) | `clean-document` is retired into `document-editor` | current |
+| [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit) | Consumer copies track `main` and record their source commit | current |
+| [D-0004](#d-0004-task-language-is-english) | Task language is English | current |
+
+## D-0001. `ensemble` may name its member skills
+
+```yaml
+id: D-0001
+title: ensemble may name and load its listed member skills on explicit request
+status: current
+date: 2026-11-08            # earliest date in the available history
+decided_by: repository owner
+scope: .agents/skills/ensemble/
+effective_when: on approval
+supersedes: none
+applied_in: AGENTS.md, Project rules, E-1
+```
+
+**Approval basis.** Recorded from the rule the owner merged into `AGENTS.md` ("The only exception is `ensemble`, which loads its listed skills on explicit request"), present at `agent-skills@5683fde`. The original approval words are not in the available history.
+
+**Decision.** `ensemble` is the one skill allowed to name other skills: it names its listed members and loads them on explicit request. Every other skill stands alone.
+
+## D-0002. `clean-document` is retired into `document-editor`
+
+```yaml
+id: D-0002
+title: clean-document is retired; its formal-document methods are part of document-editor
+status: current
+date: 2026-11-08            # earliest date in the available history
+decided_by: repository owner
+scope: the skill collection and its installation instructions
+effective_when: on approval
+supersedes: none
+applied_in: README.md, Local use
+```
+
+**Approval basis.** Recorded from the retirement note the owner merged into `README.md`, present at `agent-skills@5683fde`. The original approval words are not in the available history.
+
+**Decision.** `clean-document` no longer ships. Its formal-document methods are part of `document-editor`; casual or creative writing and agent-instruction editing are outside that skill's scope. Do not restore `clean-document` or add a skill under that name without a new record.
+
+## D-0003. Consumer copies track `main` and record their source commit
+
+```yaml
+id: D-0003
+title: agent and pulse copies track agent-skills main, and each sync commit records the canonical commit it copies
+status: current
+date: 2026-11-29
+decided_by: repository owner
+scope: the copies of skills in the agent and pulse repositories, and the procedure that syncs them
+effective_when: on approval
+supersedes: none
+applied_in: .agents/skills/skill-optimize/references/repository-workflow.md, Canonical files and distribution
+```
+
+**Approval basis.**
+> Optimize the agent-skills repo to meet all the standards
+
+The owner said this on 2026-11-29 in reply to an audit. Its finding 9 proposed recording each copy's source commit in its sync change, or approving `main` tracking as an explicit decision. This record does both.
+
+**Decision.** The `agent` and `pulse` copies follow `agent-skills` `main`, and their weekly `skills-drift` checks compare against `main`. Each sync commit names the canonical commit it copies, in the form `zhuocun/agent-skills@<full sha>`.
+
+## D-0004. Task language is English
+
+```yaml
+id: D-0004
+title: agent tasks for these repositories are written in English, so routes and skill triggers need only English words
+status: current
+date: 2026-11-29
+decided_by: repository owner
+scope: AGENTS.md routes and skill description triggers in this repository
+effective_when: on approval
+supersedes: none
+```
+
+**Approval basis.**
+> English, but that doesn't matter, right? The intent should be what triggers it.
+
+The owner said this on 2026-11-29, in reply to a question about which languages tasks are written in.
+
+**Decision.** Routes and skill descriptions are written in English. Skills whose subject is a language, such as `chinese-diction`, still name the triggers their domain needs.
