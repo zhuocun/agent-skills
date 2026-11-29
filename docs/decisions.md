@@ -7,7 +7,6 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0001](#d-0001-ensemble-may-name-its-member-skills) | `ensemble` may name its member skills | current |
 | [D-0002](#d-0002-clean-document-is-retired-into-document-editor) | `clean-document` is retired into `document-editor` | current |
 | [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit) | Consumer copies track `main` and record their source commit | current |
-| [D-0004](#d-0004-task-language-is-english) | Task language is English | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -65,23 +64,3 @@ applied_in: .agents/skills/skill-optimize/references/repository-workflow.md, Can
 The owner said this on 2026-11-29 in reply to an audit. Its finding 9 proposed recording each copy's source commit in its sync change, or approving `main` tracking as an explicit decision. This record does both.
 
 **Decision.** The `agent` and `pulse` copies follow `agent-skills` `main`, and their weekly `skills-drift` checks compare against `main`. Each sync commit names the canonical commit it copies, in the form `zhuocun/agent-skills@<full sha>`.
-
-## D-0004. Task language is English
-
-```yaml
-id: D-0004
-title: agent tasks for these repositories are written in English, so routes and skill triggers need only English words
-status: current
-date: 2026-11-29
-decided_by: repository owner
-scope: AGENTS.md routes and skill description triggers in this repository
-effective_when: on approval
-supersedes: none
-```
-
-**Approval basis.**
-> English, but that doesn't matter, right? The intent should be what triggers it.
-
-The owner said this on 2026-11-29, in reply to a question about which languages tasks are written in.
-
-**Decision.** Routes and skill descriptions are written in English. Skills whose subject is a language, such as `chinese-diction`, still name the triggers their domain needs.
