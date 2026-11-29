@@ -158,7 +158,10 @@ audits apply:
 - **State each rule once within a skill**, with its exceptions inside it; a
   Self-check line is its rule's check, not a second statement. A cross-reference
   names a section, a bold label or a number such as "pass 6", never a relative
-  position such as "the last rule".
+  position such as "the last rule". A rule that depends on another rule, list
+  or table that can change names it by its label and is worded to hold whatever
+  that part comes to contain; it does not repeat its current content or base
+  its reasons or examples on it.
 - **Rewrite a rule when you change it**, so it reads as if written that way from
   the start, not as the old rule plus an appended clause, exception or sentence.
   Do not word a rule as a reply to an earlier version, such as a "no longer",
