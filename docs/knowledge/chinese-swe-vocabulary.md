@@ -1,3 +1,12 @@
+---
+name: chinese-swe-vocabulary
+description: Which Chinese forms of English software terms native sources support, with verdicts, confidence and evidence links, for choosing Chinese terms for software concepts.
+observed: 2026-11-08        # earliest date in the available history; the research runs predate it
+scope: Chinese software prose, as written for the chinese-diction skill and its users
+source: three research runs over screened native-Chinese sources and one independent audit; links per row below
+verify: re-fetch a row's evidence links and check the cited page still uses the stated form
+status: needs-verification  # links were checked at the audit, not since
+---
 # Chinese software-vocabulary evidence notes
 
 These are **evidence notes, not policy.** They record what three research runs could and

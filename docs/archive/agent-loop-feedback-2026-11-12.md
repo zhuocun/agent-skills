@@ -1,6 +1,8 @@
 # agent-loop: feedback from one long orchestration session (2026-11-12)
 
-Status: open. Source: one Claude Code session that owned an agent loop for about a day
+Status: archived 2026-11-29. This is evidence of one review, with no current authority. The accepted clarifications shipped in `agent-loop` at `ff0c1ab`; the suggestions it lists as future options are unadopted and tracked nowhere, so pursuing one starts a new work item.
+
+Source: one Claude Code session that owned an agent loop for about a day
 while it also ran the `conductor` skill (orchestrator, workers, reviewers, background
 waiters). The suggestions below were untested at the time of that report. The original
 session trace was not available for the 2026-11-13 review; its incidents remain reported

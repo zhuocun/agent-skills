@@ -49,6 +49,7 @@ responsibilities, so an agent can load several for one task.
 | `write-memory` | Records durable owner decisions, approvals, authorisations, prohibitions, scope corrections, reusable findings and pitfalls in the repository, and personal preferences and machine facts in personal memory; verifies and corrects existing entries. Not for designing or reorganising repository guidance, task progress or credentials. |
 | `cursor-harness` | Operating manual for agents running inside Cursor: a task ledger, turn-start and turn-end routines, waiting on background jobs, subagent delegation and Cursor tool quirks. The agent adds newly confirmed facts to its `references/` files as it works; with a symlinked install, those edits land in your clone of this repo. |
 | `codex-harness` | Tracks concurrent tasks and long-running jobs for agents running inside Codex through interruptions and compaction: a durable task ledger, bounded monitoring, authorized delegation, result validation and turn handoffs. Not for a short synchronous request with no unfinished work or for agents outside Codex. |
+| `measure-tps` | Measures LLM output tokens per second, time to first token, visible streaming speed and turn latency on Codex, Claude Code, Devin, Antigravity or a model API, for a live speed test, a one-turn check, a model or service-tier comparison, or analysis of a timed stream. Not for general model selection, quality evaluation or load tests. |
 
 ## Layout
 
@@ -58,7 +59,9 @@ responsibilities, so an agent can load several for one task.
 .claude/output-styles/          Baseline output style, compiled from communicate
 scripts/sync_output_styles.py   compiles baseline.md from communicate and its reference file
 scripts/validate_skills.py      checks every skill; CI runs it on each pull request
-docs/                           research notes behind the skills; agents do not load them
+docs/decisions.md               the owner's standing rulings for this repo
+docs/knowledge/                 verified findings and evidence notes, indexed in its README
+docs/archive/                   closed reviews, kept as history
 ```
 
 ## Local use
@@ -81,7 +84,7 @@ Swap `~/.claude` for `~/.agents` in these commands if that is where your runtime
 If a skill or folder with the same name already exists, move it aside before creating the symlink.
 A symlinked install picks up changes on the next `git pull`; when a skill is renamed, recreate any link made under its old name.
 
-`clean-document` has been retired. Its formal-document methods are part of `document-editor`;
+`clean-document` has been retired (decision D-0002 in `docs/decisions.md`). Its formal-document methods are part of `document-editor`;
 casual or creative writing and agent-instruction editing are outside that skill's scope.
 If you linked the entire skills directory, pulling this repository updates discovery automatically.
 If you installed individual links, inspect the old `clean-document` link and remove only that
@@ -100,24 +103,9 @@ python3 scripts/sync_output_styles.py
 python3 scripts/validate_skills.py
 ```
 
-The validator checks that every skill directory has a `SKILL.md` of at most 500 lines whose
-frontmatter parses as YAML with a non-empty `name` (matching the directory; lowercase ASCII
-letters, digits and single hyphens) and `description` (at most 1024 characters, no `<` or
-`>`), and any `compatibility` value of 1–500 characters; that the body opens with a `# ` title
-and its last `## ` section is `## Self-check`; that relative links resolve, every
-`references/` file is pointed to from `SKILL.md` and reference files over 100 lines have a
-table of contents; that `.claude/skills` links to `.agents/skills`; and that the
-`output-style-mirror` check passes (`baseline.md` has valid frontmatter matching any
-configured `outputStyle`, a matching H1, a body equal to the body
-`scripts/sync_output_styles.py` compiles from `communicate`, no relative Markdown links
-outside code fences and inline code spans, and no `references/` paths or `SKILL.md`
-mentions outside code fences, and `communicate/SKILL.md`'s reload sentinel matches its
-final `## Self-check` item — see `AGENTS.md` for the full contract). The validator needs
-PyYAML (`pip install pyyaml`).
+The checks the validator enforces are defined in `scripts/validate_skills.py`, and CI runs
+them with the script tests as `.github/workflows/validate-skills.yml` sets out. The validator
+needs PyYAML (`pip install pyyaml`). Run the same commands as CI locally before pushing.
+Agents follow `AGENTS.md`, which routes skill work to the `skill-optimize` skill; its
+rules are the authoring standard.
 
-CI runs the skill script tests (`python3 -m unittest discover` in each
-`.agents/skills/<name>/scripts/` directory that has `test_*.py` files) and the repo's own
-script tests (`python3 -m unittest discover -s scripts -p "test_*.py"`) with the standard
-library only, then installs PyYAML, runs the repo's script tests again, and runs the
-validator. Each test run fails CI if it discovers zero tests. Run the same commands locally
-before pushing. Authoring conventions are in `AGENTS.md`.
