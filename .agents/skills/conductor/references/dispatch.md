@@ -116,7 +116,7 @@ Select each delegated role's families, source, version, effort and route by thes
 6. If step 2 accepted the platform default for effort, leave effort unset. Otherwise set the assigned level, which is the selected family's level on the row or the level **Advisor model** assigns an advisor, with these limits:
    - When the source cannot set the assigned level for the chosen version, stay on that source at its highest supported level below the assignment. A level gap is not a fallback and never changes the source.
    - When the platform forbids concurrent agents on the same model and effort level, never change the model or its source. The first agent keeps its level; each later concurrent agent takes the highest level the platform allows below the previous agent's. An agent with no such level left waits until a running agent on that model finishes, then takes the level that agent freed.
-7. Determine the speed request under **Speed modes**. Among the source's eligible routes that can carry the chosen version, any effort step 6 sets and the speed request, use an in-product route where one can, chosen as the source's routes under **Subagent sources**, such as **Claude Code routes**, direct, and otherwise its CLI route. If no route can establish an authorized speed request, apply **Carrying the request**. Set the dispatch fields as **Mapping to dispatch fields** directs.
+7. Determine the speed request under **Speed modes**. Among the source's eligible routes that can carry the chosen version, any effort step 6 sets and the speed request, choose by **Route order**, taking the in-product routes in the order the source's routes under **Subagent sources**, such as **Claude Code routes**, direct. If no route can establish an authorized speed request, apply **Carrying the request**. Set the dispatch fields as **Mapping to dispatch fields** directs.
 
 ## Speed modes
 
@@ -150,6 +150,8 @@ Five sources can run a subagent when the host provides a supported in-product me
 - **Claude-family models**: Claude Code → Cursor → Devin → Antigravity.
 - **GPT-family models**: Codex → Devin.
 - **Gemini-family models**: Antigravity → Cursor → Devin.
+
+**Route order.** Rank a dispatch's routes at two levels. First, the **Source order** ranks the sources, and step 2 of **Selecting who runs a role** chooses the family's source by it. Second, within the chosen source, its in-product mechanism ranks above its headless CLI: dispatch through an in-product route whenever one can carry the assignment, and use the source's CLI only when none can (step 7). In-product routes count only on the source you are running in (see **Eligible route**), so the host's own mechanism keeps its source's place in each family's order and never ranks above an earlier source's CLI. For example: running in Claude Code, a Claude-family role goes through `Agent` or `Workflow`, not `claude -p`, and a GPT-family role goes through `codex exec`; running in Codex, a GPT-family role goes through Codex's native subagents; running in Devin, a Claude-family role goes through `claude -p` before Devin's own subagents, because Claude Code precedes Devin in that family's order.
 
 **Mode-only routes.** A mode-only route lets the caller pick a product mode that bundles model, effort and speed, but not a model or an effort; Devin child sessions are one. It is never a source's in-product mechanism. For an advisor, **Advisor model** in `advisor.md` says when one runs; for any other role, step 4 of **Selecting who runs a role** does.
 
