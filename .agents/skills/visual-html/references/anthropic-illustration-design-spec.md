@@ -14,9 +14,9 @@ Apply this specification to every figure and page you create, edit or review in 
 
 - **Editorial minimalism.** Draw flat vector shapes with clean edges. Use no drop shadows, gradients, glows, grain or paper textures, decorative icons, clip art or 3D effects. Every color, line and shape carries a meaning; neutral stone carries the rest.
 - **Figure-ground.** Separate surfaces by lightness steps between warm stone neutrals, not by shadows or heavy outlines. Use one of these two patterns per page:
-  - **Card-on-mat.** For a figure that stands on its own as a plate, such as a figure set apart from the prose or meant for export, place a `#FAFAF8` card on a `#E8E6DC` mat. Use `--mat-inset` as a starting point and adapt it to the figure. Round the card's corners subtly and give the card no shadow and no border.
+  - **Card-on-mat.** For a figure that stands on its own as a plate, such as a figure set apart from the prose or meant for export, place a `#FAFAF8` card on a `#E8E6DC` mat. Use `--mat-inset` as a starting point and adapt it to the figure. Give the mat `--radius-mat` outer corners whatever the card's radius, and never enlarge them to be concentric with the card's corners; a standalone exported image may keep the mat's corners square. Round the card's corners subtly with `--radius-card`, and give the card no shadow and no border.
   - **Light-framed page.** For figures embedded in a warm-white document, use `#FAFAF8` as the page and card surface. Group related elements in `#E8E6DC` or `#F1F0EA` zones with rounded corners and no border. Draw a frame that conveys grouping or focus in `#51514F`. Use a quiet `#A3A199` frame only when it is redundant, because spacing, a label or the text inside already conveys the same grouping.
-- **Containers.** Group with a filled zone or with open space before you add a border. Round the corners of rectangular containers, cards and nodes, and preserve other shapes when they carry meaning. Use a dashed containment border only under the dashed-line meaning in [Line, stroke and connector grammar](#line-stroke-and-connector-grammar). Use full rounding for pill tags.
+- **Containers.** Group with a filled zone or with open space before you add a border. Round the corners of every rectangular container, card and node except the mat that **Card-on-mat** governs, and preserve other shapes when they carry meaning. Use a dashed containment border only under the dashed-line meaning in [Line, stroke and connector grammar](#line-stroke-and-connector-grammar). Use full rounding for pill tags.
 
 ## Color system and semantic roles
 
@@ -166,6 +166,7 @@ Do not:
 
 - Add drop shadows, gradients, glows, grain or paper textures, 3D effects, decorative icons or clip art.
 - Use pure white `#FFFFFF` as a card or page surface, or a cool gray as the mat.
+- Use a mat corner treatment that **Card-on-mat** does not allow.
 - Outline boxes in `#141413`; use `#51514F` for neutral emphasis.
 - Color a node that has no semantic role.
 - Give one accent family two meanings, or use more than four accent families in one figure.
@@ -236,6 +237,7 @@ Copy this block into the page's `:root` and reference the tokens from CSS and SV
 
   /* Shape */
   --mat-inset: 24px;            /* 16-28px */
+  --radius-mat: 4px;
   --radius-card: 20px;
   --radius-zone: 12px;
   --radius-node: 8px;
