@@ -326,9 +326,9 @@ configuration the CLI discovers for a directory.
   or skill instead of reaching the model; pass `--verbatim` when it must reach
   the model as literal text. For a long brief, use `--prompt-file <file>`; `-p`
   without a prompt reads stdin, and a prompt argument ignores piped stdin.
-  Identify the executable with `--version` and `--help`: `agent` and
-  `cursor-agent` can resolve to this CLI, to another product or to an older
-  build. Confirm that it is the Grok Build CLI, then verify each control the
+  Identify the executable with `--version` and `--help`: a command name such as
+  `agent` can resolve to this CLI, to another product or to an older build.
+  Confirm that it is the Grok Build CLI, then verify each control the
   call needs against its help and the user guide that build ships, because the
   help does not list every supported flag. Treat this source as unavailable
   through an executable that lacks a required control.
