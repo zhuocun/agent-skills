@@ -390,7 +390,7 @@ configuration the CLI discovers for a directory.
   `--always-approve` (`--yolo`, `--permission-mode bypassPermissions`) for an
   isolated runner. For an editing worker, pass `--permission-mode acceptEdits`
   with narrowly scoped `--allow` rules for its commands, such as `--allow
-  'Bash(npm test *)'`, and where it meets the assignment `--sandbox workspace
+  'Bash(npm test:*)'`, and where it meets the assignment `--sandbox workspace
   --cwd <checkout>`, which limits writes to the working directory, the Grok home
   and temporary directories. For a reviewer or researcher that only inspects,
   pass `--sandbox read-only`, which still permits writes to the Grok home and
