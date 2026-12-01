@@ -15,7 +15,7 @@ Apply this specification to every figure and page you create, edit or review in 
 - **Editorial minimalism.** Draw flat vector shapes with clean edges. Use no drop shadows, gradients, glows, grain or paper textures, decorative icons, clip art or 3D effects. Every color, line and shape carries a meaning; neutral stone carries the rest.
 - **Figure-ground.** Separate surfaces by lightness steps between warm stone neutrals, not by shadows or heavy outlines. Use one of these two patterns per page:
   - **Card-on-mat.** For a figure that stands on its own as a plate, such as a figure set apart from the prose or meant for export, place a `#FAFAF8` card on a `#E8E6DC` mat. Use `--mat-inset` as a starting point and adapt it to the figure. Give the mat `--radius-mat` outer corners whatever the card's radius, and never enlarge them to be concentric with the card's corners; a standalone exported image may keep the mat's corners square. Round the card's corners subtly with `--radius-card`, and give the card no shadow and no border.
-  - **Light-framed page.** For figures embedded in a warm-white document, use `#FAFAF8` as the page and card surface. Group related elements in `#E8E6DC` or `#F1F0EA` zones with rounded corners and no border. Draw a frame that conveys grouping or focus in `#51514F`. Use a quiet `#A3A199` frame only when it is redundant, because spacing, a label or the text inside already conveys the same grouping.
+  - **Light-framed page.** For figures embedded in a warm-white document, use `#FAFAF8` as the page and card surface. Group related elements in `#E8E6DC` or `#F1F0EA` zones with rounded corners and no border. Draw a frame that conveys grouping or focus in `#4D4C48`. Use a quiet `#A3A199` frame only when it is redundant, because spacing, a label or the text inside already conveys the same grouping.
 - **Containers.** Group with a filled zone or with open space before you add a border. Round the corners of every rectangular container, card and node except the mat that **Card-on-mat** governs, and preserve other shapes when they carry meaning. Use a dashed containment border only under the dashed-line meaning in [Line, stroke and connector grammar](#line-stroke-and-connector-grammar). Use full rounding for pill tags.
 
 ## Color system and semantic roles
@@ -32,7 +32,7 @@ Apply this specification to every figure and page you create, edit or review in 
 | `#A3A199` | Quiet borders and secondary lines that another visible cue makes redundant. Never text. |
 | `#73726C` | Muted text on `#FAFAF8`, neutral arrows and connectors, and axis lines. |
 | `#5E5D59` | Muted text on `#F1F0EA`, `#E8E6DC` and the pastel tints `#E8F1FC`, `#EEEBFC`, `#E3F1EC`, `#F9ECEC` and `#F7EBE5`; not on `#F2CDBE`. |
-| `#51514F` | Dark-gray stroke for key neutral gates, focal frames, emphasis boxes and frames that convey grouping, and muted text on `#D1CFC5` and `#F2CDBE`. |
+| `#4D4C48` | Dark-gray stroke for key neutral gates, focal frames, emphasis boxes and frames that convey grouping, and muted text on `#D1CFC5` and `#F2CDBE`. |
 | `#141413` | Primary ink: titles, primary labels, body text inside pastel cards, and key data points. Never a box outline. |
 
 ### Semantic accent families
@@ -41,11 +41,11 @@ Assign each family to a role in the subject at hand, never to a fixed product, l
 
 | Family and role | Stroke | Tint | Muted border or area | Text and solid badge |
 | --- | --- | --- | --- | --- |
-| **Cobalt**: primary focal, target, active | `#2A78D6` | `#E8F1FC` | `#86B6EF` | `#1F5FB0` |
-| **Violet**: secondary focal, automation, observation | `#6250D6` | `#EEEBFC` | `#B9B0EC` | `#6250D6` |
+| **Cobalt**: new, target or active element | `#2A78D6` | `#E8F1FC` | `#86B6EF` | `#184F95` |
+| **Violet**: secondary focal, automation, observation | `#6250D6` | `#EEEBFC` | `#B9B0EC` | `#4A3AA7` |
 | **Emerald**: positive, pass, match, target state | `#138E65` | `#E3F1EC` | — | `#0F7A56` |
 | **Crimson**: alert, discrepancy, error, return loop | `#B93535` | `#F9ECEC` | `#D99A9A` | `#B93535` |
-| **Terracotta**: warm brand, human decision, single series | `#B5532F` | `#F7EBE5` or `#F2CDBE` | `#E6C0AE` | `#8C3B1C` |
+| **Terracotta**: warm emphasis, single data series | `#B5532F` | `#F7EBE5` or `#F2CDBE` | `#E6C0AE` | `#8C3B1C` |
 
 Apply these family-specific rules:
 
@@ -69,27 +69,31 @@ Use a 4.5:1 minimum for all text in this style. Use at least 3:1 against adjacen
 | `#5E5D59` | `#E8E6DC` | 5.27:1 | Muted text |
 | `#5E5D59` | `#F1F0EA` | 5.77:1 | Muted text |
 | `#5E5D59` | `#EEEBFC` | 5.63:1 | Muted text; the lowest of the five listed pastel tints |
-| `#5E5D59` | `#D1CFC5` | 4.22:1 | Not for text; use `#51514F` |
-| `#5E5D59` | `#F2CDBE` | 4.47:1 | Not for text; use `#51514F` |
-| `#51514F` | `#D1CFC5` | 5.09:1 | Muted text |
-| `#51514F` | `#F2CDBE` | 5.40:1 | Muted text |
+| `#5E5D59` | `#D1CFC5` | 4.22:1 | Not for text; use `#4D4C48` |
+| `#5E5D59` | `#F2CDBE` | 4.47:1 | Not for text; use `#4D4C48` |
+| `#4D4C48` | `#D1CFC5` | 5.50:1 | Muted text |
+| `#4D4C48` | `#F2CDBE` | 5.83:1 | Muted text |
 | `#A3A199` | `#FAFAF8` | 2.48:1 | Redundant quiet borders and lines only |
 | `#B7B5AC` | `#FAFAF8` | 1.97:1 | Dimmed non-text context only |
 | `#2A78D6` | `#FAFAF8` | 4.23:1 | Strokes and markers only |
 | `#2A78D6` | `#E8E6DC` | 3.53:1 | Strokes and markers only |
-| `#1F5FB0` | `#E8F1FC` | 5.54:1 | Text |
-| `#FFFFFF` | `#1F5FB0` | 6.32:1 | Text on a solid badge |
-| `#6250D6` | `#FAFAF8` | 5.52:1 | Strokes and text |
-| `#6250D6` | `#EEEBFC` | 4.93:1 | Text |
-| `#FFFFFF` | `#6250D6` | 5.77:1 | Text on a solid badge |
+| `#184F95` | `#FAFAF8` | 7.75:1 | Text |
+| `#184F95` | `#E8F1FC` | 7.11:1 | Text |
+| `#FFFFFF` | `#184F95` | 8.10:1 | Text on a solid badge |
+| `#6250D6` | `#FAFAF8` | 5.52:1 | Strokes and markers only |
+| `#4A3AA7` | `#FAFAF8` | 8.19:1 | Text |
+| `#4A3AA7` | `#EEEBFC` | 7.30:1 | Text |
+| `#FFFFFF` | `#4A3AA7` | 8.56:1 | Text on a solid badge |
 | `#138E65` | `#FAFAF8` | 3.95:1 | Strokes and markers only |
 | `#138E65` | `#E8E6DC` | 3.30:1 | Strokes and markers only |
+| `#0F7A56` | `#FAFAF8` | 5.10:1 | Text |
 | `#0F7A56` | `#E3F1EC` | 4.59:1 | Text |
 | `#FFFFFF` | `#0F7A56` | 5.33:1 | Text on a solid badge |
 | `#B93535` | `#FAFAF8` | 5.55:1 | Strokes, markers and text |
 | `#B93535` | `#F9ECEC` | 5.03:1 | Text |
 | `#FFFFFF` | `#B93535` | 5.80:1 | Text on a solid badge |
-| `#B5532F` | `#FAFAF8` | 4.74:1 | Strokes and markers |
+| `#B5532F` | `#FAFAF8` | 4.74:1 | Strokes and markers only |
+| `#8C3B1C` | `#FAFAF8` | 7.29:1 | Text |
 | `#8C3B1C` | `#F7EBE5` | 6.52:1 | Text |
 | `#8C3B1C` | `#F2CDBE` | 5.17:1 | Text |
 | `#FFFFFF` | `#8C3B1C` | 7.62:1 | Text on a solid badge |
@@ -105,10 +109,11 @@ Apply these rules to every figure:
 - **Text colors.** Set text inside figures in `#141413`, and set muted text in the muted-text color of its surface from **Warm-stone neutral ramp**. Use semantic-colored text or white text on a solid badge only in a pair that this table marks for text.
 - **Below-threshold colors.** Use a below-3:1 graphic only in its listed role and only if it is decorative or another visible cue conveys all the same information. This rule governs every color in this file whose pair falls below 3:1.
 - **Dimmed context.** Dim non-text context to `#B7B5AC` or `#D1CFC5` only when another figure on the same page shows that content at full contrast. Do not dim text.
-- **Hue budget.** Use 1–4 accent families per figure; most figures need 1–2. Draw everything without a semantic role in neutral stone.
+- **Hue budget.** Keep warm stone as the majority of each figure's area, and use at most four accent families per figure (most figures need 0–2) with at most one visually dominant accent family. Draw everything without a semantic role in neutral stone. When a figure needs a single emphasis with no old-versus-new contrast, prefer a neutral `#4D4C48` emphasis frame first and terracotta (`#B5532F` with `#F7EBE5`) second before using cobalt.
+- **Solid colored badges.** Use `#141413` circles with `#FFFFFF` numerals by default for counted badges. Allow at most one white-on-color solid badge per figure, reserved for the single key alert or result.
 - **One hue, one meaning.** Within a figure and across a page, give each accent family exactly one meaning.
 - **Peer weight.** Give peer cards in a supporting column the same quiet border weight, choosing border colors from the quiet-border row of [Line, stroke and connector grammar](#line-stroke-and-connector-grammar) so no supporting item outweighs the figure's focal nodes.
-- **No double frames.** Never nest two colored frames of the same weight directly around each other. Step the outer enclosure down to a `1.3px` border: a muted border, such as `#86B6EF` or `#A3A199`, when another visible cue conveys the enclosure, and `#51514F` otherwise.
+- **No double frames.** Never nest two colored frames of the same weight directly around each other. Step the outer enclosure down to a `1.3px` border: a muted border, such as `#86B6EF` or `#A3A199`, when another visible cue conveys the enclosure, and `#4D4C48` otherwise.
 
 ## Line, stroke and connector grammar
 
@@ -117,9 +122,9 @@ All widths are CSS pixels at 1× scale.
 | Element | Width | Color |
 | --- | --- | --- |
 | Divider | `1px` | `#D1CFC5` |
-| Quiet border: neutral node, peer card, outer enclosure | `1.3px` | `#A3A199` or a family's muted border when redundant; otherwise `#51514F` |
+| Quiet border: neutral node, peer card, outer enclosure | `1.3px` | `#A3A199` or a family's muted border when redundant; otherwise `#4D4C48` |
 | Neutral arrow and connector | `1.5px` | `#73726C` |
-| Semantic border and dark-gray emphasis border | `1.6–2px` | A family's stroke, or `#51514F` |
+| Semantic border and dark-gray emphasis border | `1.6–2px` | A family's stroke, or `#4D4C48` |
 | Primary highlight arrow | up to `2.2px` | A family's stroke, or `#141413` |
 
 - **Solid and dashed.** Draw primary, present and deterministic flow with solid lines. Draw transitional, deferred, optional, asynchronous, secondary or missing elements with dashed lines or borders. Never use a dashed line for decorative grouping.
@@ -167,7 +172,7 @@ Do not:
 - Add drop shadows, gradients, glows, grain or paper textures, 3D effects, decorative icons or clip art.
 - Use pure white `#FFFFFF` as a card or page surface, or a cool gray as the mat.
 - Use a mat corner treatment that **Card-on-mat** does not allow.
-- Outline boxes in `#141413`; use `#51514F` for neutral emphasis.
+- Outline boxes in `#141413`; use `#4D4C48` for neutral emphasis.
 - Color a node that has no semantic role.
 - Give one accent family two meanings, or use more than four accent families in one figure.
 - Set text in `#A3A199`, `#D97757` or `#C98500`, or set muted text below 4.5:1 on its surface.
@@ -194,19 +199,20 @@ Copy this block into the page's `:root` and reference the tokens from CSS and SV
   --border-quiet: #A3A199;      /* never text */
   --muted: #73726C;             /* muted text on --surface only */
   --muted-on-tint: #5E5D59;     /* muted text on --band, --mat and pastel tints except --warm-tint-strong */
-  --emphasis: #51514F;          /* neutral emphasis stroke; muted text on --divider and --warm-tint-strong */
+  --emphasis: #4D4C48;          /* neutral emphasis stroke; muted text on --divider and --warm-tint-strong */
   --ink: #141413;
 
-  /* Cobalt: primary focal, target, active */
+  /* Cobalt: new, target or active element */
   --primary: #2A78D6;           /* strokes and markers only */
   --primary-tint: #E8F1FC;
   --primary-muted: #86B6EF;
-  --primary-text: #1F5FB0;
+  --primary-text: #184F95;
 
   /* Violet: secondary focal, automation, observation */
-  --secondary: #6250D6;
+  --secondary: #6250D6;         /* strokes and markers only */
   --secondary-tint: #EEEBFC;
   --secondary-muted: #B9B0EC;
+  --secondary-text: #4A3AA7;
 
   /* Emerald: positive, pass, match, target state */
   --positive: #138E65;          /* strokes and markers only */
@@ -218,9 +224,9 @@ Copy this block into the page's `:root` and reference the tokens from CSS and SV
   --alert-tint: #F9ECEC;
   --alert-muted: #D99A9A;
 
-  /* Terracotta: warm brand, human decision, single series */
+  /* Terracotta: warm emphasis, single data series */
   --warm-fill: #D97757;         /* see Terracotta */
-  --warm: #B5532F;
+  --warm: #B5532F;              /* strokes and markers only */
   --warm-tint: #F7EBE5;
   --warm-tint-strong: #F2CDBE;
   --warm-muted: #E6C0AE;
