@@ -535,9 +535,9 @@ saving it.
   `models` subcommand) and find the selected version there, which matches
   **Tiers.** in `dispatch.md`. Always pass `--model` explicitly so saved `settings.json`
   defaults do not apply; an unknown model exits 1 rather than falling back.
-  For subscription sign-in, Google's top-tier line (Gemini 4 Neon today) is
+  For subscription sign-in, Google's top-tier line (Gemini Neon today) is
   available on eligible Google AI Pro plans, Google AI Ultra and Gemini
-  Enterprise, and its too-expensive-edge model (Gemini 4 Carbon today) requires
+  Enterprise, and its too-expensive-edge model (Gemini Carbon today) requires
   Ultra or Gemini Enterprise. For ADC, check model access for the effective
   Gemini Enterprise project and region. With `modelProvider: "gemini"` and
   `GEMINI_API_KEY` against Google's Gemini API, both models require an eligible
@@ -546,8 +546,8 @@ saving it.
   list alone does not establish that the key can run the selected model. Claude top-tier models require an eligible OAuth or ADC
   account and are absent under `GEMINI_API_KEY`; OpenAI's top-tier line is not
   offered. Do not use `Orchestrator` multi-model entries or any model **Tiers.**
-  in `dispatch.md` forbids for delegated work, such as Gemini 4 Hydrogen,
-  Gemini 3.8 Flash, Gemini 4 Argon, or Gemini 4 Carbon outside an advisor
+  in `dispatch.md` forbids for delegated work, such as Gemini Hydrogen,
+  Gemini Flash, Gemini Argon, or Gemini Carbon outside an advisor
   consultation.
 - **Effort**: `agy` accepts a suffixed catalog slug (`--model <model>-<level>`),
   a base slug with `--effort <low|medium|high|xhigh|max>`, or matching slug and
