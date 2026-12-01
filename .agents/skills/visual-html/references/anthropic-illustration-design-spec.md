@@ -37,9 +37,9 @@ Apply this specification to every figure and page you create, edit or review in 
 
 ### Semantic accent families
 
-Assign each family to a role in the subject at hand, never to a fixed product, language or vendor. Each family pairs a stroke with a pastel tint: draw the stroke on the shape's border and fill the shape with the tint.
+Assign each family to a role in the subject at hand, never to a fixed product, language or vendor. For an accent shape with a pastel fill, draw the border in its family's stroke and fill it with its family's tint.
 
-| Family and role | Stroke | Tint | Muted border or area | Text and solid badge |
+| Family and role | Stroke | Tint | Muted border | Text and solid badge |
 | --- | --- | --- | --- | --- |
 | **Cobalt**: new, target or active element | `#2A78D6` | `#E8F1FC` | `#86B6EF` | `#184F95` |
 | **Violet**: secondary focal, automation, observation | `#6250D6` | `#EEEBFC` | `#B9B0EC` | `#4A3AA7` |
@@ -50,19 +50,20 @@ Assign each family to a role in the subject at hand, never to a fixed product, l
 Apply these family-specific rules:
 
 - **Cobalt.** Use `#86B6EF` for an outer enclosure border or a large area fill, not for a focal node's border.
-- **Crimson.** Use the `#F9ECEC` tint sparingly. Mark alerts with dots, rings, return arrows and badges instead of large red filled blocks.
+- **Crimson.** Use the `#F9ECEC` tint sparingly, and mark alerts with dots, rings, return arrows and badges.
 - **Terracotta.** Use `#D97757` only as a large-area fill, such as a bar, a block or an avatar, never for thin strokes or text, and only as **Below-threshold colors** permits, for example a bar outlined in `#B5532F` or with its value labeled. Put the label of a `#D97757` area next to the area in `#141413`.
 - **Third category.** Use `#C98500` only as an optional third categorical fill, with a redundant letter label or a distinct position, and never for thin lines or text.
 
 ## Contrast and restraint rules
 
-Use a 4.5:1 minimum for all text in this style. Use at least 3:1 against adjacent colors for graphic parts needed to understand the content. Do not convey meaning by color alone. Use these verified pairs:
+Use a 4.5:1 minimum for all text in this style. Use at least 3:1 against adjacent colors for graphic parts needed to understand the content. Do not convey meaning by color alone. Use the verified pairs in the **WCAG contrast table**:
 
 | Foreground | Background | Ratio | Use |
 | --- | --- | --- | --- |
 | `#141413` | `#FAFAF8` | 17.64:1 | Any text |
 | `#141413` | `#E8E6DC` | 14.73:1 | Any text |
 | `#141413` | `#D1CFC5` | 11.80:1 | Any text |
+| `#FFFFFF` | `#141413` | 18.43:1 | Counted-position numerals; see **Callouts** |
 | `#73726C` | `#FAFAF8` | 4.62:1 | Muted text, connectors |
 | `#73726C` | `#E8E6DC` | 3.86:1 | Not for text; use `#5E5D59` |
 | `#73726C` | `#F1F0EA` | 4.23:1 | Not for text; use `#5E5D59` |
@@ -106,11 +107,12 @@ Use a 4.5:1 minimum for all text in this style. Use at least 3:1 against adjacen
 
 Apply these rules to every figure:
 
-- **Text colors.** Set text inside figures in `#141413`, and set muted text in the muted-text color of its surface from **Warm-stone neutral ramp**. Use semantic-colored text or white text on a solid badge only in a pair that this table marks for text.
+- **Text colors.** Set text inside figures in `#141413`, and set muted text in the muted-text color of its surface from **Warm-stone neutral ramp**. Set any other text only in a pair whose listed use in the **WCAG contrast table** covers that text.
 - **Below-threshold colors.** Use a below-3:1 graphic only in its listed role and only if it is decorative or another visible cue conveys all the same information. This rule governs every color in this file whose pair falls below 3:1.
 - **Dimmed context.** Dim non-text context to `#B7B5AC` or `#D1CFC5` only when another figure on the same page shows that content at full contrast. Do not dim text.
 - **Hue budget.** Keep warm stone as the majority of each figure's area, and use at most four accent families per figure (most figures need 0–2) with at most one visually dominant accent family. Draw everything without a semantic role in neutral stone. When a figure needs a single emphasis with no old-versus-new contrast, prefer a neutral `#4D4C48` emphasis frame first and terracotta (`#B5532F` with `#F7EBE5`) second before using cobalt.
-- **Solid colored badges.** Use `#141413` circles with `#FFFFFF` numerals by default for counted badges. Allow at most one white-on-color solid badge per figure, reserved for the single key alert or result.
+- **Solid fills.** Scale each mark's visual weight to its role. Use a solid dark or saturated fill only for compact non-text marks, such as dots and point markers, for counted positions as **Callouts** directs, for at most one solid badge per figure, and for the large-area fills that [Semantic accent families](#semantic-accent-families) permits. Reserve the solid badge for the figure's key alert or result, label it in 1–2 English words or 2–4 CJK characters, and color it in a pair that **Text colors** allows. For text-bearing shapes other than counted positions and the solid badge, use a pastel tint or neutral stone.
+- **Emphasis.** Emphasize each element once. If a frame or semantic border supplies an element's emphasis, set that element's key line in the strong weight and `#141413`.
 - **One hue, one meaning.** Within a figure and across a page, give each accent family exactly one meaning.
 - **Peer weight.** Give peer cards in a supporting column the same quiet border weight, choosing border colors from the quiet-border row of [Line, stroke and connector grammar](#line-stroke-and-connector-grammar) so no supporting item outweighs the figure's focal nodes.
 - **No double frames.** Never nest two colored frames of the same weight directly around each other. Step the outer enclosure down to a `1.3px` border: a muted border, such as `#86B6EF` or `#A3A199`, when another visible cue conveys the enclosure, and `#4D4C48` otherwise.
@@ -131,7 +133,7 @@ All widths are CSS pixels at 1× scale.
 - **Routing.** Route connectors as straight or orthogonal segments with small rounded corners. Use no diagonal tangles and no decorative curves.
 - **Arrowheads.** Match the head color to the shaft, and match the stroke widths when the head is stroked. For new SVGs, prefer an unfilled open chevron and do not use filled triangles. Define one marker per stroke color. When restyling, keep existing marker geometry if it meets the applicable color and contrast rules.
 - **Arrow labels.** Place a short label in regular muted text where it clearly identifies its connector. Omit labels only when the connection's meaning remains clear.
-- **Status dots.** Let a dot's color carry the verdict or category and its fill carry the state: a solid dot for observed or confirmed, a hollow ring with a solid stroke for unobserved or a risk to prevent, and a hollow dashed `#A3A199` ring for noise or ignored items. Keep a verdict dot next to its label.
+- **Status dots.** Let a dot's color carry the verdict or category and its fill carry the state: a solid dot for observed or confirmed, a hollow ring with a solid stroke for unobserved or a risk to prevent, and a hollow dashed `#A3A199` ring for noise or ignored items where **Below-threshold colors** permits that use. Keep a verdict dot next to its label.
 - **Callouts.** Use a thin straight or orthogonal leader ending in a dot. Place the note where it is legible. Mark a key data point as a `#141413` dot with a `#FAFAF8` ring, and a counted position as a `#141413` circle with a `#FFFFFF` numeral.
 
 An open chevron marker for neutral connectors, at 1× scale:
@@ -177,7 +179,7 @@ Do not:
 - Give one accent family two meanings, or use more than four accent families in one figure.
 - Set text in `#A3A199`, `#D97757` or `#C98500`, or set muted text below 4.5:1 on its surface.
 - Draw thin lines or strokes in `#D97757` or `#C98500`.
-- Use large crimson filled blocks where a dot, ring, return arrow or badge carries the alert.
+- Depart from **Solid fills** or **Emphasis**.
 - Nest two same-weight colored frames directly around each other.
 - Use dashed lines for decoration, or draw diagonal tangles or decorative curves.
 - Use serif fonts, more than two weights, italics or underlines in CJK text, or vertical text other than a y-axis title.
@@ -186,7 +188,7 @@ Do not:
 
 ## CSS tokens
 
-Copy this block into the page's `:root` and reference the tokens from CSS and SVG attributes:
+Copy this block into the page's `:root` and reference the tokens from CSS and SVG attributes, following **Warm-stone neutral ramp**, **Semantic accent families** and **Text colors** for allowed roles and pairings:
 
 ```css
 :root {
@@ -196,26 +198,26 @@ Copy this block into the page's `:root` and reference the tokens from CSS and SV
   --mat: #E8E6DC;
   --divider: #D1CFC5;
   --dimmed: #B7B5AC;
-  --border-quiet: #A3A199;      /* never text */
-  --muted: #73726C;             /* muted text on --surface only */
-  --muted-on-tint: #5E5D59;     /* muted text on --band, --mat and pastel tints except --warm-tint-strong */
-  --emphasis: #4D4C48;          /* neutral emphasis stroke; muted text on --divider and --warm-tint-strong */
+  --border-quiet: #A3A199;
+  --muted: #73726C;
+  --muted-on-tint: #5E5D59;
+  --emphasis: #4D4C48;
   --ink: #141413;
 
   /* Cobalt: new, target or active element */
-  --primary: #2A78D6;           /* strokes and markers only */
+  --primary: #2A78D6;
   --primary-tint: #E8F1FC;
   --primary-muted: #86B6EF;
   --primary-text: #184F95;
 
   /* Violet: secondary focal, automation, observation */
-  --secondary: #6250D6;         /* strokes and markers only */
+  --secondary: #6250D6;
   --secondary-tint: #EEEBFC;
   --secondary-muted: #B9B0EC;
   --secondary-text: #4A3AA7;
 
   /* Emerald: positive, pass, match, target state */
-  --positive: #138E65;          /* strokes and markers only */
+  --positive: #138E65;
   --positive-tint: #E3F1EC;
   --positive-text: #0F7A56;
 
@@ -226,7 +228,7 @@ Copy this block into the page's `:root` and reference the tokens from CSS and SV
 
   /* Terracotta: warm emphasis, single data series */
   --warm-fill: #D97757;         /* see Terracotta */
-  --warm: #B5532F;              /* strokes and markers only */
+  --warm: #B5532F;
   --warm-tint: #F7EBE5;
   --warm-tint-strong: #F2CDBE;
   --warm-muted: #E6C0AE;
