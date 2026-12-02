@@ -82,10 +82,9 @@ assignment into a different shell unchanged.
 - **Output and completion**: capture the final answer and check the exit status,
   stderr and terminal outcome; ordinary-looking text can describe a failed run.
   A run can take many minutes, and a time limit that expires first closes it
-  with the task unfinished. Give the run as generous a timeout as you can, well
-  beyond the time you expect the task to take, or use background execution with
-  completion notification. A partial stream or truncated answer is not a
-  completed deliverable.
+  with the task unfinished. Give the run as generous a timeout as you can, or
+  use background execution with completion notification. A partial stream or
+  truncated answer is not a completed deliverable.
 - **Permissions**: select supported permission, trust and sandbox settings for
   the task and check the host's enforcement prerequisites. A named mode does not
   establish an operational sandbox on every OS, container or remote runtime.
