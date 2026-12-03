@@ -43,7 +43,7 @@ Ground your own judgment; do not inherit it. Read the source of truth continuous
 
 ## Reference files
 
-All five files below are required reading on every task this skill governs; none is optional and none depends on what the task turns out to need. Read each one in full, through a tool call that returns its text, when this skill becomes active in a session, before you plan or dispatch, and again after each compaction or resumption, before the next step of the work. A file's name, its description below, a summary of earlier turns and your memory of the file are not reads.
+All five files below are required reading in every session in which this skill is active; none is optional and none depends on what the task turns out to need. Read each one in full, through a tool call that returns its text, when this skill becomes active in a session, before you plan or dispatch, and again after each compaction or resumption, before the next step of the work. A file's name, its description below, a summary of earlier turns and your memory of the file are not reads.
 
 - [`references/dispatch.md`](references/dispatch.md): each dispatch's source, route, workspace, model, effort and speed request, and the slots of the role line.
 - [`references/cli-dispatch.md`](references/cli-dispatch.md): guards for every CLI dispatch.
