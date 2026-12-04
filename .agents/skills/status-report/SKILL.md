@@ -89,13 +89,13 @@ On a first report the heading reads `## Changes since — first report` and the 
 
 ### 5. Write `Dispatch`, then carry it out
 
-This slot lists the work the writer starts without anyone's help. Each `Stalled` or `Not started` subtask gets exactly one of two things: a line here when the writer can start it, or a matching **Decision** item in `Action required` when the writer cannot. Write the lines in table order:
+This slot lists the work the writer starts without anyone's help. Each subtask whose `Stalled` or `Not started` status is established, with no `(unverified)` qualifier, gets exactly one of two things: a line here when the writer can start it, or a matching **Decision** item in `Action required` when the writer cannot. Write the lines in table order:
 
 `- <Task> / <Subtask> — <Stalled|Not started> — <model>`
 
-The model is the one assigned in the subtask's Executor cell or, where that cell names no model, the model the writer selects under the delegation instructions in force. The writer can start a subtask when it is authorized to start it and has a means to run that model; the **Decision** item for any other subtask names what is missing.
+The model is the one assigned in the subtask's Executor cell or, for `Unassigned`, the model the writer selects under the delegation instructions in force. The writer can start a subtask when its Executor cell is established, it is authorized to start the subtask, and it has a means to run that model; the **Decision** item for any other subtask names what is missing. A subtask whose status is unverified gets neither a line nor an item until its `Unverified claims` entry is resolved.
 
-After delivering a current report, start every listed subtask and tell the reader of any start that fails; a failed start that the writer cannot repeat gets its **Decision** item in the next report. The Tasks table keeps the status observed at the header's time; the next report shows the movement. A review or edit of a supplied report starts nothing; check that each `Stalled` or `Not started` subtask has its line or its item.
+After delivering a current report, start every listed subtask and tell the reader of any start that fails; a failed start that the writer cannot repeat gets its **Decision** item in the next report. The Tasks table keeps the status observed at the header's time; the next report shows the movement. A review or edit of a supplied report starts nothing; check that each `Stalled` or `Not started` subtask has what this pass gives it.
 
 ### 6. Write `Action required`
 
@@ -103,7 +103,7 @@ An item belongs in this one slot only when work cannot proceed until a person ac
 
 `- **<Blocked|Decision>** — <ask> — unblocks when <action, event or date>, owner <who, or "outside the project's control"> — <cost of leaving it> — <reference>`
 
-A carried item marks its age: `(open since <anchor>)`. Order by cost of inaction, not by type. **A `Blocked` subtask is invalid without a matching item here. A `Stalled` or `Not started` subtask is invalid unless it has a line in `Dispatch` or a matching item here.** No other status requires an item. One item may match several subtasks if it names each. Cap five; an item that matches a subtask is never cut. Use **Action required overflow** in `references/overflow.md` to handle overflow.
+A carried item marks its age: `(open since <anchor>)`. Order by cost of inaction, not by type. **A `Blocked` subtask is invalid without a matching item here. A `Stalled` or `Not started` subtask is invalid unless it has what pass 5 gives it.** No other status requires an item. One item may match several subtasks if it names each. Cap five; an item that matches a subtask is never cut. Use **Action required overflow** in `references/overflow.md` to handle overflow.
 
 ### 7. Write `Health` — product first, pipeline second
 
