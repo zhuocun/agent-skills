@@ -325,8 +325,10 @@ configuration the CLI discovers for a directory.
   that names a `grok` command, such as `update`, is read as that command, and
   the run is refused. A brief whose first word starts with `/` can run a command
   or skill instead of reaching the model; pass `--verbatim` when it must reach
-  the model as literal text. For a long brief, use `--prompt-file <file>`; `-p`
-  without a prompt reads stdin, and a prompt argument ignores piped stdin.
+  the model as literal text. For a long brief, omit `-p`/`--single` and pass
+  `--prompt-file <file>`, which starts headless mode on its own and conflicts
+  with `-p`; `-p` without a prompt reads stdin, and a prompt argument ignores
+  piped stdin.
   Identify the executable with `--version` and `--help`: a command name such as
   `agent` can resolve to this CLI, to another product or to an older build.
   Confirm that it is the Grok Build CLI, then verify each control the
