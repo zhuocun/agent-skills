@@ -8,6 +8,7 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0002](#d-0002-clean-document-is-retired-into-document-editor) | `clean-document` is retired into `document-editor` | current |
 | [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit) | Consumer copies track `main` and record their source commit | current |
 | [D-0004](#d-0004-cursor-harness-is-retired) | `cursor-harness` is retired | current |
+| [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches) | `conductor` requires `always-proceed` for headless Antigravity dispatches | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -86,3 +87,22 @@ applied_in: README.md, skill table
 The owner said this on 2026-12-01, after the product the skill served was renamed Grok Build and its terminal product replaced.
 
 **Decision.** `cursor-harness` no longer ships, and no skill replaces it. Do not restore it or add a skill under that name without a new record. If you installed an individual link to it, remove only that symlink.
+
+## D-0005. `conductor` requires `always-proceed` for headless Antigravity dispatches
+
+```yaml
+id: D-0005
+title: conductor sets always-proceed explicitly for headless Antigravity dispatches
+status: current
+date: 2026-12-18
+decided_by: repository owner
+scope: conductor's headless Antigravity CLI dispatches
+effective_when: on approval
+supersedes: none
+applied_in: .agents/skills/conductor/references/cli-dispatch.md, Antigravity
+```
+
+**Approval basis.**
+> 在 conductor 里显式要求：always-proceed。 /skill-optimize
+
+**Decision.** The owner chose an explicit [Antigravity session setting](../.agents/skills/conductor/references/cli-dispatch.md#antigravity-agy--p) over inheriting local defaults or requiring a command allowlist. This exception to the isolated-runner rule covers only that setting. It does not authorize changing persistent settings or overriding host controls.

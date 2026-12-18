@@ -91,7 +91,8 @@ assignment into a different shell unchanged.
   the task and check the host's enforcement prerequisites. A named mode does not
   establish an operational sandbox on every OS, container or remote runtime.
   Unattended approval can deny, fail or wait, depending on the host. Grant only
-  authorized access; use a bypass mode only in an isolated runner. If required
+  authorized access. Reserve bypass modes for isolated runners, except for the
+  `toolPermission` setting required under **Antigravity: `agy -p`**. If required
   isolation or tools are unavailable, use another authorized source or runtime
   rather than removing protection.
 - **Reviewers running code**: give a reviewer or verifier that runs code its
@@ -533,14 +534,14 @@ customizations at `~/.gemini/config/`, and project customizations at `.agents/`;
 `--settings` applies a session-only JSON object (inline or file path) without
 saving it.
 
-- **Invocation**: `agy --model <model-id> --output-format json
+- **Invocation**: `agy --model <model-id>
+  --settings '{"toolPermission":"always-proceed"}' --output-format stream-json
   --disable-slash-commands -p "<prompt>" < /dev/null`. `agy` installs to
   `~/.local/bin/agy`, which minimal non-login shells may omit from `PATH`. `-p`
   requires a non-empty prompt argument and ignores stdin when a prompt is given;
   passing `-p` without a prompt (including with piped stdin) exits 2, and
-  `-p ""` exits 1. For a long brief, omit `-p` and pipe stdin until EOF
-  (`agy --model <model-id> --output-format json --disable-slash-commands < brief.md`),
-  or use `--input-format stream-json --output-format stream-json`. Pass
+  `-p ""` exits 1. For a long brief, replace only `-p "<prompt>" < /dev/null`
+  with `< brief.md` or use `--input-format stream-json` with NDJSON input. Pass
   `--disable-slash-commands` so a brief starting with `/` does not trigger slash
   command or skill expansion. `--print-timeout` defaults to `0s` (no limit).
 - **Model**: query the live catalog with `agy models` or
@@ -577,46 +578,41 @@ saving it.
   `agy -p "/usage" --output-format json` checks catalog and account access
   without spending tokens under OAuth/ADC (under `GEMINI_API_KEY`, `/usage`
   exits 2 and `models` checks only that the key is non-empty, not valid).
-- **Permissions**: print mode inherits `~/.gemini/antigravity-cli/settings.json`
-  (and defaults `agentMode` to `auto` where available when unset, while saved
-  `toolPermission: "always-proceed"` or `"strict"` overrides `--mode auto` and
-  governs commands under `--mode accept-edits`), and exposes no dedicated
-  `--read-only` flag; `--mode plan` is a prompt-level prefix and is overridden
-  by `always-proceed` or `--dangerously-skip-permissions`. Use session-only
-  `--settings '<json>'` for per-run policy (omitted keys, including
-  `permissions.allow`, inherit `settings.json`): for strictly read-only work,
-  pass
-  `--settings '{"agentMode":"","toolPermission":"request-review","permissions":{"allow":[],"deny":["write_file(*)"]}}'`;
-  for reviewers and verifiers running checks in a disposable worktree, keep
-  `"agentMode":""` and `"deny":["write_file(*)"]` and either keep
-  `"toolPermission":"request-review"` with scoped `permissions.allow`
-  `command(...)` rules (optionally with `--sandbox`) or pair `--sandbox` with
-  `"toolPermission":"proceed-in-sandbox"` and `"allow":[]` where the sandbox is
-  available; for edits, pair `--mode accept-edits` with `--settings` setting
-  `toolPermission` (`"proceed-in-sandbox"` with `--sandbox`, or
-  `"request-review"` with scoped `permissions.allow`), or use `--mode auto` (which enables the sandbox
-  automatically and requires overriding any saved `always-proceed` or `strict`
-  `toolPermission`); reserve `--dangerously-skip-permissions` for isolated
-  runners. Precedence is `Deny > Ask > Allow`. Check OS sandbox prerequisites
-  (Linux user namespaces, macOS `sandbox-exec`, Windows AppContainer; where the
-  sandbox is unavailable, `--sandbox` has no effect, `proceed-in-sandbox`
-  behaves like `request-review`, and `auto` falls back to `default`; `auto` is
-  also unavailable on business/enterprise accounts).
+- **Permissions**: explicitly set `toolPermission` to `always-proceed` in
+  `--settings` for every headless dispatch, including retries and resumes.
+  Headless runs automatically deny requests that need confirmation. Neither
+  saved defaults, `--dangerously-skip-permissions` nor `request-review` with
+  a command allowlist substitutes for this setting. For edits, add `--mode accept-edits`.
+  Merge other session settings into the same object. Omitted keys inherit
+  saved settings. Preserve managed controls and existing `deny` and `ask`
+  rules (`Deny > Ask > Allow`). For required reads outside the workspace,
+  add `read_file(<absolute-path>)` to `permissions.allow` only for authorized paths.
+  For strictly read-only work, deny `write_file(*)`, `command(*)`, `mcp(*)`
+  and `execute_url(*)` in `permissions.deny`; `--mode plan` does not enforce
+  read-only access. For **Reviewers running code**, deny `write_file(*)` and
+  enforce the shared-tree restriction separately: shell commands can write.
+  Verify any required sandbox actually works; `--sandbox` can have no effect
+  when the OS lacks support.
   Prohibit further delegation (`swarm`, `invoke_subagent`, `define_subagent`,
   `run_workflow`, and CLIs) in every leaf brief.
 - **Speed selection**: Antigravity exposes no Fast or Ultrafast flag, setting or
   model variant (`runningLightSpeed` controls TUI progress animation only, and
   the legacy `/fast` mode command was removed). Treat Fast and Ultrafast as
   unavailable and run Standard per **Speed modes** in `dispatch.md`.
-- **Output and verification**: `text` prints the final response to stdout;
-  `json` emits one JSON envelope with `.conversation_id`, `.status`, `.response`,
-  `.error`, `.usage` and (on early termination) `.finished_reason`;
-  `stream-json` emits NDJSON `init`, `step_update` and terminal `result` events
-  (`init` records `cwd`, `tools`, `permission_mode`, and `model` when
-  overridden). Check exit status (`0` success, `1` startup/config/validation
-  error, `2` CLI usage error, `3` mid-turn API error or `--print-timeout`
-  expiration with `AGY_ERROR` on stderr) and JSON `.status` / `.finished_reason`,
-  because soft-denied tools can still exit 0. `--json-schema` requires an
+- **Output and verification**: verify `.init.permission_mode` against
+  **Permissions**. Inspect `.step_update.tool_info` for the command or path,
+  errors and output. Require exit 0 and, for each turn, a terminal `result`
+  with `.result.status` of `SUCCESS`, a nonblank `.result.response` and
+  evidence that every required operation succeeded. Check `.result.denied_actions`
+  even on `SUCCESS`: a denial can leave the response empty, and a tool can fail
+  without a denial entry. Inspect `.result.error` and `.result.finished_reason`
+  on failure (exit 1 for startup/configuration, 2 for CLI usage, 3 for mid-turn
+  API errors or `--print-timeout`).
+  A tool denial alone does not justify model or source fallback. If the
+  invocation caused the denial, check partial work, correct the session settings
+  within scope and retry on the same source and model. Use the conversation ID
+  and resume procedure in **Rework** with the corrected settings.
+  `--json-schema` requires an
   object-root schema (`"type": "object"`). Under default `--print-timeout 0s`,
   print mode waits for non-daemon background tasks before exiting. Local `init`
   and catalog fields record outgoing selection, not independent backend serving
