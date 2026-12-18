@@ -10,6 +10,7 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0004](#d-0004-cursor-harness-is-retired) | `cursor-harness` is retired | current |
 | [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches) | `conductor` requires `always-proceed` for headless Antigravity dispatches | current |
 | [D-0006](#d-0006-conductor-corrects-cli-setup-before-fallback) | `conductor` corrects CLI setup before fallback | current |
+| [D-0007](#d-0007-conductor-retries-work-blocked-by-an-optional-sandbox) | `conductor` retries work blocked by an optional sandbox | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -126,3 +127,24 @@ applied_in: .agents/skills/conductor/references/cli-dispatch.md, Rules for every
 > 好的。更新后推送，然后在本地使用 Grok Build 进行 CLI 真实调用测试，使用 Grok 4.7 Medium 测试。
 
 **Decision.** The owner approved [common checks for unattended execution and completion](../.agents/skills/conductor/references/cli-dispatch.md#rules-for-every-cli) while retaining [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches). A tool denial alone does not establish model unavailability. Correct invocation errors within the authorized scope before applying the existing fallback rules.
+
+## D-0007. `conductor` retries work blocked by an optional sandbox
+
+```yaml
+id: D-0007
+title: conductor retries work blocked by an optional sandbox
+status: current
+date: 2026-12-18
+decided_by: repository owner
+scope: conductor's headless CLI dispatches
+effective_when: on approval
+supersedes: none
+applied_in: .agents/skills/conductor/references/cli-dispatch.md, Rules for every CLI
+```
+
+**Approval basis.**
+> 我们最在乎的是是否调用成功了而不阻塞任务，沙箱不重要。根据这个思路来评估。
+>
+> 好的，根据这个思路来优化 skill。 /ensemble /skill-optimize
+
+**Decision.** The owner approved [recovering unfinished work without human intervention](../.agents/skills/conductor/references/cli-dispatch.md#rules-for-every-cli) under [D-0006](#d-0006-conductor-corrects-cli-setup-before-fallback). An optional sandbox is not a condition of success. A retry without it must already be authorized and preserve all required restrictions.
