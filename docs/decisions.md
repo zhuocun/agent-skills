@@ -9,6 +9,7 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit) | Consumer copies track `main` and record their source commit | current |
 | [D-0004](#d-0004-cursor-harness-is-retired) | `cursor-harness` is retired | current |
 | [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches) | `conductor` requires `always-proceed` for headless Antigravity dispatches | current |
+| [D-0006](#d-0006-conductor-corrects-cli-setup-before-fallback) | `conductor` corrects CLI setup before fallback | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -106,3 +107,22 @@ applied_in: .agents/skills/conductor/references/cli-dispatch.md, Antigravity
 > 在 conductor 里显式要求：always-proceed。 /skill-optimize
 
 **Decision.** The owner chose an explicit [Antigravity session setting](../.agents/skills/conductor/references/cli-dispatch.md#antigravity-agy--p) over inheriting local defaults or requiring a command allowlist. This exception to the isolated-runner rule covers only that setting. It does not authorize changing persistent settings or overriding host controls.
+
+## D-0006. `conductor` corrects CLI setup before fallback
+
+```yaml
+id: D-0006
+title: conductor corrects CLI setup before fallback
+status: current
+date: 2026-12-18
+decided_by: repository owner
+scope: conductor's headless CLI dispatches, including advisors
+effective_when: on approval
+supersedes: none
+applied_in: .agents/skills/conductor/references/cli-dispatch.md, Rules for every CLI
+```
+
+**Approval basis.**
+> 好的。更新后推送，然后在本地使用 Grok Build 进行 CLI 真实调用测试，使用 Grok 4.7 Medium 测试。
+
+**Decision.** The owner approved [common checks for unattended execution and completion](../.agents/skills/conductor/references/cli-dispatch.md#rules-for-every-cli) while retaining [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches). A tool denial alone does not establish model unavailability. Correct invocation errors within the authorized scope before applying the existing fallback rules.
