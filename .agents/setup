@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+step() {
+  local label="$1"
+  shift
+  local start elapsed
+  start=$(date +%s)
+  echo "==> ${label}"
+  "$@"
+  elapsed=$(( $(date +%s) - start ))
+  echo "<== ${label} (${elapsed}s)"
+}
+
+install_python_deps() {
+  if python3 -c 'import yaml, tiktoken' 2>/dev/null; then
+    echo "pyyaml and tiktoken already installed; skipping"
+    return 0
+  fi
+
+  if command -v uv >/dev/null 2>&1; then
+    uv pip install --system --python "$(command -v python3)" pyyaml tiktoken
+  else
+    python3 -m pip install --disable-pip-version-check pyyaml tiktoken
+  fi
+}
+
+warm_tiktoken_cache() {
+  python3 -c 'import tiktoken; tiktoken.get_encoding("o200k_base")'
+}
+
+step "Install Python validation and token-counting dependencies" install_python_deps
+step "Warm tiktoken o200k_base encoding cache" warm_tiktoken_cache
