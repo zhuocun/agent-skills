@@ -43,7 +43,7 @@ responsibilities, so an agent can load several for one task.
 
 | Skill | What it does |
 | --- | --- |
-| `agent-loop` | Runs a durable goal and work queue through repeated action, verification and recording, with bounded continuation across turns and event-driven resume. On Claude Code the turn-end hook ships inside the skill and background waiters resume the loop when external results arrive; other hosts run the loop within turns. Not for one-turn tasks, scheduled unattended runs or delegated workers that do not own the queue. |
+| `agent-loop` | Runs a durable work queue with bounded continuation across turns. Claude Code uses the skill's built-in hook. [Host setup](.agents/skills/agent-loop/references/hosts.md) covers optional registration for Amp, Codex, Grok Build, Antigravity and Devin. Without an active hook, work continues within the turn. Not for one-turn tasks, scheduled unattended runs or delegated workers that do not own the queue. |
 | `reorient` | After a context compaction, or when it is unclear what is finished, checks the summary against git, PRs, CI and the files, then resumes the task. |
 | `task-closeout` | Completes housekeeping for tasks that changed files, systems, records, or deliveries: verifies outcomes, reconciles records and documentation, preserves evidence, cleans resources, and hands off remaining work. |
 | `govern-agent-docs` | Sets up, audits and reorganises a repository's agent-facing guidance: classifies each document or section into one of eleven types, keeps one authority order and one canonical source per rule, writes the entry file and its routes, runs the lifecycle from proposal to archive, and places memory. Not for routine capture of single memory entries, task progress or prose editing. |
