@@ -663,6 +663,16 @@ def devin_event(session=OWNER, continued=False, **extra):
     return ev
 
 
+def droid_event(root, session=OWNER, continued=False, **extra):
+    """A Droid Stop payload with its documented fields."""
+    ev = {"session_id": session, "transcript_path": "/home/u/.factory/sessions/%s.jsonl" % session,
+          "cwd": root, "permission_mode": "off", "hook_event_name": "Stop",
+          "message_id": "message-1", "stop_hook_active": continued,
+          "tool_execution_count": 3, "elapsed_time": 1200}
+    ev.update(extra)
+    return ev
+
+
 def active_text(state, turn=1):
     return ("[agent-loop] Loop active in %s: turn %d/50, 1 actionable, 0 waiting, "
             "0 need the user." % (state, turn)) + INSTRUCTION + STATUS_HINT % state
@@ -1245,6 +1255,31 @@ class DevinTest(HostBase):
             with self.subTest(host=host):
                 expected = {"decision": "stop"} if host == "antigravity" else {}
                 self.assertEqual(self.run_host(host, ev), expected)
+
+
+class DroidTest(HostBase):
+    def test_owner_continues_and_non_owner_stops(self):
+        self.write_state()
+        for turn, continued in ((1, False), (2, True)):
+            with self.subTest(turn=turn):
+                self.assertEqual(
+                    self.run_host("droid", droid_event(self.root, continued=continued)),
+                    {"decision": "block", "reason": active_text(self.state, turn)})
+        self.write_state(owner="sess-other")
+        self.assertEqual(self.run_host("droid", droid_event(self.root)), {})
+        self.assertFalse(os.path.exists(self.sidecar))
+
+    def test_session_start_names_only_sessions_without_a_caller(self):
+        ev = {"hook_event_name": "SessionStart", "session_id": OWNER, "cwd": self.root,
+              "source": "startup"}
+        expected = self.run_host("devin", ev)
+        self.assertIn(OWNER, expected["hookSpecificOutput"]["additionalContext"])
+        for extra in ({}, {"calling_session_id": ""}, {"calling_session_id": None}):
+            with self.subTest(extra=extra):
+                self.assertEqual(self.run_host("droid", dict(ev, **extra)), expected)
+        called = dict(ev, calling_session_id="sess-parent")
+        self.assertEqual(self.run_host("droid", called), {})
+        self.assertEqual(self.run_host("devin", called), expected)
 
 
 if __name__ == "__main__":

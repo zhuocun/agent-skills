@@ -11,6 +11,7 @@ The Codex, Antigravity and Devin measurements below used a fast model at low rea
 - [Grok Build](#grok-build)
 - [Antigravity](#antigravity)
 - [Devin](#devin)
+- [Factory Droid](#factory-droid)
 - [Amp](#amp)
 
 ## Registration command
@@ -23,7 +24,7 @@ The installer interface is:
 python3 "$SKILL_DIR/scripts/install_hook.py" --host HOST --scope user|project [--workspace DIR] [--dry-run] [--uninstall]
 ```
 
-Choose `codex`, `grok`, `antigravity`, `devin` or `amp` for `HOST`. If supplied, `--workspace` must name an existing directory; otherwise the project workspace defaults to the current directory's Git top level, or the current directory outside a repository. Use `--dry-run` to preview the target path and contents without writing; when an uninstall would delete the file, the line after the path is `delete`. Amp uses a standalone plugin as described under **Amp**. The following merge rules apply to the JSON hosts only.
+Choose `codex`, `grok`, `antigravity`, `devin`, `droid` or `amp` for `HOST`. If supplied, `--workspace` must name an existing directory; otherwise the project workspace defaults to the current directory's Git top level, or the current directory outside a repository. Use `--dry-run` to preview the target path and contents without writing; when an uninstall would delete the file, the line after the path is `delete`. Amp uses a standalone plugin as described under **Amp**. The following merge rules apply to the JSON hosts only.
 
 Use `--uninstall` to remove matching handlers, then every event list, matcher group, named group and `hooks` object left empty by that removal. If what remains is an empty object, uninstall deletes the file; otherwise, it rewrites the file in the installer's two-space JSON formatting, so a file's original formatting does not survive install and uninstall. Before registering into a hand-formatted file, copy it if its exact bytes matter. When the file is missing or holds no matching handler, uninstall writes nothing, prints `No agent-loop hook for HOST found in PATH; nothing changed.` and exits 0.
 
@@ -44,9 +45,10 @@ Without `--state`, discovery searches each host root in order and uses the first
 | Grok Build | Event `cwd`, then event `workspaceRoot`, then environment `GROK_WORKSPACE_ROOT` |
 | Antigravity | Strings in event `workspacePaths` |
 | Devin | Environment `DEVIN_PROJECT_DIR`, then `CLAUDE_PROJECT_DIR`, then the hook process's current directory |
+| Factory Droid | Event `cwd` |
 | Amp | Plugin `amp.system.workspaceRoot`, converted to a local path and passed as `cwd` |
 
-Continuation output carries the same `[agent-loop]` instruction in `reason` with `decision: "block"` for Claude Code, Codex, Grok Build and Devin, in `reason` with `decision: "continue"` for Antigravity, or in `userMessage` with `action: "continue"` for Amp. Devin's `SessionStart` response supplies identity context as its **Owner ID** rule describes, independently of any state file.
+Continuation output carries the same `[agent-loop]` instruction in `reason` with `decision: "block"` for Claude Code, Codex, Grok Build, Devin and Factory Droid, in `reason` with `decision: "continue"` for Antigravity, or in `userMessage` with `action: "continue"` for Amp. For Devin and Factory Droid, the `SessionStart` response supplies identity context as the host's **Owner ID** rule describes, independently of any state file.
 
 The same script has a read-only subcommand for the agent, which no host registers: `scripts/loop_hook.py status [--state PATH] [--limit K]`. It reads no event, writes no file, the sidecar included, and prints the bounded plain-text summary that [Scale](scale.md) describes. Without `--state`, it searches upward from the current directory to the first directory containing `.git`, as the hook's discovery does. Its exit codes are under **Status command** in Scale.
 
@@ -138,6 +140,21 @@ python3 "$SKILL_DIR/scripts/install_hook.py" --host devin --scope "$SCOPE" --wor
 - **Owner ID:** start a new session after registration and take the ID from the SessionStart context beginning `[agent-loop] This session's ID is <id>.` The registered hook returns that context through `hookSpecificOutput.additionalContext`; use the supplied ID for `owner:`. In the print configuration in **Modes and continuation**, the agent receives this ID and it equals later Stop events' `session_id`, including after `-r` resumes the same session. Child-agent identity remains unverified live. Do not substitute an inherited Claude session variable.
 - **Continuation limits:** no numeric Stop-hook continuation cap is documented, and a cap above the eight consecutive automatic turns in **Modes and continuation** is unverified; do not assume unlimited continuation. Apply the hook budget and pass 6.
 - **Completion wake:** Devin has no established shell wake route. In the 3000.12.17 interactive CLI in `smart` mode, a background `exec` command (`timeout: 0`) completed while the session was idle, and no Stop or model turn followed within about 130 seconds. In print mode the process exited before such a command completed, so print-mode wake is untested and the command's fate after exit is unknown. Background subagent completion notifies and resumes the parent through a separate mechanism; do not infer a shell-waiter wake from it.
+
+## Factory Droid
+
+Register with:
+
+```sh
+python3 "$SKILL_DIR/scripts/install_hook.py" --host droid --scope "$SCOPE" --workspace "$WORKSPACE"
+```
+
+- **Configuration:** expect both `Stop` and `SessionStart`, each using matcher groups with command hooks, under `hooks` in `~/.factory/settings.local.json` for user scope or `<workspace>/.factory/settings.local.json` for project scope. Droid reads project hooks from its working directory and, inside a Git repository, each parent up to the Git root. Hooks in this file add to those in the same directory's `hooks.json` and `settings.json`. Do not move them to `hooks.json`, where an event replaces the same event in `settings.json`. Skill-frontmatter registration is unverified.
+- **Activation:** Droid documents that it reloads changed hook settings without a restart; have the user inspect the active hooks with `/hooks`. The interactive TUI runs no hooks until the user trusts the folder; `droid exec` runs project hooks without asking for trust. A `hooksDisabled: true` setting in force, or the organization setting `allowManagedHooksOnly`, stops these hooks.
+- **Modes and continuation:** Droid documents that `decision: "block"` continues the turn with `reason` as the next instruction, and that the next `Stop` has `stop_hook_active: true`. In droid 1.39.0 `droid exec` on Linux, with project hooks and a scripted model endpoint in place of a real model, `Stop` fired on initial runs and on a run resumed with `-s`, and each grant delivered `reason` to the model as the next instruction; `stop: done` and a used-up budget each ended the run normally. In 1.38.1 `droid exec`, the user `SessionStart` hook in `~/.factory/settings.local.json` fired. The user `Stop` hook, continuation with a real model and interactive mode are unverified.
+- **Owner ID:** use the ID from the latest SessionStart context beginning `[agent-loop] This session's ID is <id>.` Droid documents that this context reaches the model, and that `SessionStart` runs on startup, on resume, after `/clear` or `/new` (which start a session with a new ID) and after a compaction. In the 1.39.0 runs in **Modes and continuation**, the context reached the model, and its ID equalled Stop's `session_id` and stayed unchanged on `-s` resume. Identity in a fork is unverified. Without this context, as in a session started before registration, do not guess an ID: ask the user to start a new session, or take the ID from the context that a later compaction supplies. A session that another session started, such as a Task subagent, gets no ID because its turns never run `Stop`; do not own a loop there.
+- **Continuation limits:** Droid documents no limit on consecutive Stop blocks; let the hook budget govern. A block still does not continue the turn when the user stops it, Droid ended it for repeating identical tool calls, a PreToolUse or PostToolUse hook ended it, or Droid could not save the prompt, a tool result or the hook feedback. One 1.39.0 `droid exec` run delivered twelve consecutive continuations, up to its queue budget; more are unverified.
+- **Completion wake:** Droid has no established shell wake route: its hook documentation describes no wake of an idle model when a background shell command finishes. Wait for the result within the turn with a blocking command. Droid documents that a background Task's report starts a new turn in an idle parent session, which is unverified live; do not infer a shell-waiter wake from it.
 
 ## Amp
 
