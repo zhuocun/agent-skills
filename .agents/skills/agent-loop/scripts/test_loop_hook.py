@@ -39,8 +39,14 @@ budget: {budget}
 
 ## Log
 """
+USER_MESSAGE = (
+    " First record in it any answer, work, change or undecided item from the last message "
+    "a human wrote that you have not yet recorded there; if that message pauses or stops the "
+    "loop and the user has not resumed it since, record that in `stop:` and end the turn."
+)
 INSTRUCTION = (
-    " Run the next iteration: read the state, reconcile it with evidence, take "
+    " Run the next iteration: read the state." + USER_MESSAGE +
+    " Then reconcile the state with evidence, take "
     "the next actionable item (now T1), handle its gate first if it needs one, act, "
     "verify against its done criterion, update the file, then continue, fix or "
     "stop. Include the loop facts in your final message under pass 7's applicable form rule."
@@ -350,13 +356,14 @@ class IdleTest(Base):
     def test_waiting_without_waiter_blocks_once(self):
         self.write_state(items="\n".join([WAITING, USER]))
         text = ("[agent-loop] Loop idle in %s (turn 1/50): 1 waiting item(s) but no "
-                "background task is running. Re-read the state and run each waiting item's check. "
+                "background task is running. Re-read the state." % self.state + USER_MESSAGE +
+                " Then run each waiting item's check. "
                 "If its event has not happened, follow pass 5's Waiter rule for this "
                 "host and mode: complete required blocking collection, use a supported "
                 "wake route within its lifetime, or record collection for the next "
                 "user message or explicit resume. Reconcile an item that needs no "
                 "external event. Complete required coverage before ending your turn. "
-                "Do not start an unsupported waiter or scheduled queue execution." % self.state)
+                "Do not start an unsupported waiter or scheduled queue execution.")
         self.assertEqual(self.hook(event(self.root)), {"decision": "block", "reason": text})
         self.assert_stop(self.hook(event(self.root, continued=True)))
 

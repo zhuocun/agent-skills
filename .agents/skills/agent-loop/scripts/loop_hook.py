@@ -37,6 +37,12 @@ import tempfile
 STATE_NAME = ".agent-loop.md"
 SIDECAR_NAME = ".agent-loop.hook.json"
 TAG = "[agent-loop]"
+USER_MESSAGE = (
+    "First record in it any answer, work, change or undecided item from the last "
+    "message a human wrote that you have not yet recorded there; if that message "
+    "pauses or stops the loop and the user has not resumed it since, record that in "
+    "`stop:` and end the turn."
+)
 DEFAULT_BUDGET = 50
 DEFAULT_PARALLEL = 1
 DEFAULT_LIMIT = 5
@@ -561,27 +567,27 @@ def decide(event, state_arg, host="claude"):
     if no_waiter:
         message = (
             "%s Loop idle in %s (turn %d/%d): %d waiting item(s) but no background "
-            "task is running. Re-read the state and run each waiting item's check. "
+            "task is running. Re-read the state. %s Then run each waiting item's check. "
             "If its event has not happened, follow pass 5's Waiter rule for this "
             "host and mode: complete required blocking collection, use a supported "
             "wake route within its lifetime, or record collection for the next "
             "user message or explicit resume. Reconcile an item that needs no "
             "external event. Complete required coverage before ending your turn. "
             "Do not start an unsupported waiter or scheduled queue execution."
-            % (TAG, path, turn, budget, waiting)
+            % (TAG, path, turn, budget, waiting, USER_MESSAGE)
         )
     else:
         message = (
             "%s Loop active in %s: turn %d/%d, %d actionable, %d waiting, %d need "
-            "the user. Run the next iteration: read the state, reconcile it with "
-            "evidence, take the next actionable item (now %s), handle its gate "
+            "the user. Run the next iteration: read the state. %s Then reconcile the "
+            "state with evidence, take the next actionable item (now %s), handle its gate "
             "first if it needs one, act, verify against its done criterion, update "
             "the file, then continue, fix or stop. Include the loop facts in your "
             "final message under pass 7's applicable form rule. For a state file too "
             "long to read whole, python3 \"%s\" status --state \"%s\" lists the "
             "next items and any problems."
-            % (TAG, path, turn, budget, len(actionable), waiting, user, pick["id"],
-               os.path.abspath(__file__), path)
+            % (TAG, path, turn, budget, len(actionable), waiting, user, USER_MESSAGE,
+               pick["id"], os.path.abspath(__file__), path)
         )
     if turn == budget:
         message += (
