@@ -27,7 +27,7 @@ Priority: the user's consent rules and standing authorizations → truthful stat
 Read Scale in full before the first iteration in which its condition holds and again after each compaction while it holds, and read the common setup and the current host's section of Host setup in full at the listed times and again after a host or mode change or when no complete copy is in context.
 
 - [Scale](references/scale.md) (status, worker coordination, queue maintenance, and budget) — the state file exceeds 100 lines, `parallel` is above 1 or you plan to raise it, or a worker does or is to do an item.
-- [Host setup](references/hosts.md) (hook registration, owner IDs, and waiters) — before registering the hook, resolving the owner ID or choosing a waiter.
+- [Host setup](references/hosts.md) (hook registration, owner IDs, and waiters) — before checking or registering the hook, resolving the owner ID or choosing a waiter.
 
 ## 1. Keep one state file
 
@@ -68,7 +68,8 @@ A malformed header or item line can silently end the hook's automatic continuati
 
 One session owns the state file: only it runs iterations and edits the file, and the user may edit it at any time.
 
-- **Host:** run a registration command from Host setup only after the user consents and chooses user or project scope; that consent covers no other installation, policy, permission, trust or limit change. Confirm that the hook is active, editing its command only within the authorized setup. When it is inactive or you cannot confirm it, tell the user on start and on resume that the loop may not continue automatically, and run owned, authorized work within turns; the user's next message continues the loop.
+- **Host:** run a registration command from Host setup only after the user consents and chooses user or project scope; that consent covers no other installation, policy, permission, trust or limit change. After registering, name the activation steps left to the user. Confirm that the hook is active, editing its command only within the authorized setup. When it is inactive or you cannot confirm it, tell the user on start and on resume that the loop may not continue automatically, and run owned, authorized work within turns; the user's next message continues the loop.
+- **Offer registration:** do one of these in that same message. When the hook is registered, name each activation step that is missing or unconfirmed. When you have confirmed that neither scope registers it and Host setup gives a registration command for this host, ask whether to register it in user or project scope, recommending user scope and naming the activation steps that would follow. Ask only if Log holds no such question or refusal for the current goal; when you ask, record the question in Log with the goal, and later the answer. This question is not a gate under pass 4: it adds no queue item, sets no `stop:` and never delays authorized work.
 - **Owner ID:** use this session's exact ID from the host's **Owner ID** route in Host setup, never a child's or an unrelated identifier; without one, leave a new loop's `owner:` empty and run within turns. When `owner` names another session, only read the file, and write your own ID only when the user explicitly asks you to take over; a missing ID, a wake or a notification never changes `owner`.
 - **One controller:** run no second continuation controller, such as a host's native goal or loop feature, in the same session.
 
