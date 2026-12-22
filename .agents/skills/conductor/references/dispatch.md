@@ -23,7 +23,7 @@ Each delegated role runs the family and effort level of its row, neither lower n
 
 | Task type | First choice | Second choice | Third choice | Includes |
 |---|---|---|---|---|
-| Coding | Gemini `high` | Claude `high` | GPT `xhigh` | the work of any size that rule 1 assigns to Coding, such as backend code (rules 1 and 3) |
+| Coding | Claude `medium` | Gemini `high` | GPT `xhigh` | the work of any size that rule 1 assigns to Coding, such as backend code (rules 1 and 3) |
 | Frontend coding | Claude `medium` | Gemini `medium` | GPT `high` | frontend code of any size, with or without new UI (rules 1 and 3) |
 | Coding documentation | Claude `high` | Gemini `high` | GPT `xhigh` | authoring or revising coding-related specifications, implementation plans, proposals and briefs, and developer-facing technical documentation (such as setup, API usage, testing and maintenance guides) (rule 1); and the reviews, verifications and audits that **Review routing and verdicts** assigns to this row |
 | Review | GPT `xhigh` | Gemini `high` | Claude `high` | reviewers, verifiers, and reviews or audits of existing work, security review included, and the correctness dimension of a two-dimension review (**Review routing and verdicts**) |
