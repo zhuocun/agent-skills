@@ -588,8 +588,7 @@ saving it.
   account and are absent under `GEMINI_API_KEY`; OpenAI's top-tier line is not
   offered. Do not use `Orchestrator` multi-model entries or any model **Tiers.**
   in `dispatch.md` forbids for delegated work, such as Gemini Hydrogen,
-  Gemini Flash, Gemini Argon, or Gemini Carbon outside an advisor
-  consultation.
+  Gemini Flash, or Gemini Carbon outside an advisor consultation.
 - **Effort**: `agy` accepts a suffixed catalog slug (`--model <model>-<level>`),
   a base slug with `--effort <low|medium|high|xhigh|max>`, or matching slug and
   `--effort`; a base slug without `--effort` uses the model's default level. A conflicting suffix and `--effort`, or an
