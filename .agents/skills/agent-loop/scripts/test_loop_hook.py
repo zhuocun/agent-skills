@@ -40,9 +40,12 @@ budget: {budget}
 ## Log
 """
 USER_MESSAGE = (
-    " First record in it any answer, work, change or undecided item from the last message "
-    "a human wrote that you have not yet recorded there; if that message pauses or stops the "
-    "loop and the user has not resumed it since, record that in `stop:` and end the turn."
+    " First record in it whatever the last message a human wrote contains that the file, Log "
+    "included, does not yet hold: each new task as its own Queue item, and any answer, change "
+    "or undecided item. Never queue a question, or a request only to tell the user something, "
+    "unless finding the answer takes substantial work, and do not repeat an answer already "
+    "given. If that message pauses or stops the loop and the user has not resumed it since, "
+    "record that in `stop:` and end the turn."
 )
 BEFORE_WORK = (
     "Do only work covered by a `[doing]` item already saved in Queue. "
