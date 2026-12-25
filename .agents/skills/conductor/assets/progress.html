@@ -31,59 +31,111 @@ repair it, and then write < inside a string as \u003c.
 <style>
 :root {
 	color-scheme: light dark;
-	--bg: light-dark(#fcfcfb, #15181b);
-	--text: light-dark(#1d2126, #e9ebed);
-	--muted: light-dark(#5c636b, #a3aab1);
-	--line: light-dark(#e2e5e7, #30363c);
-	--work: light-dark(#3f5f8a, #7ea0cf);
-	--review: light-dark(#d4dce7, #2c3a4d);
-	--pass: light-dark(#2f7d68, #62b59e);
-	--alert: light-dark(#b23c26, #f0937e);
-	--focus: light-dark(#1f5fbf, #8ab4f8);
+	--bg: light-dark(#f8faf7, #151d1c);
+	--card: light-dark(#ffffff, #25332f);
+	--text: light-dark(#26332f, #e1eae6);
+	--muted: light-dark(#5d6c66, #9db0a9);
+	--line: light-dark(#e3eae5, #2a3734);
+	--work: light-dark(#6f9fb0, #7fb0c0);
+	--review: light-dark(#a9c8d2, #4f7683);
+	--ended: light-dark(#d5e2dc, #2f403b);
+	--pass: light-dark(#3f7d67, #86bda6);
+	--alert: light-dark(#96611a, #dcb06f);
+	--focus: light-dark(#2f6f86, #9ccbdb);
+	--dawn: light-dark(#d9dbea, #111a2b);
+	--dawn-low: light-dark(#fbe3d3, #2b3344);
+	--day: light-dark(#cbe5ee, #17303b);
+	--day-low: light-dark(#fbf3df, #2c4746);
+	--far: light-dark(#c9dcdc, #21353b);
+	--mid: light-dark(#bcd6cd, #1f3433);
+	--near: light-dark(#d5e6da, #1a2a28);
+	--cloud: light-dark(rgb(255 255 255 / 0.75), rgb(160 190 200 / 0.12));
+	--bird: light-dark(#4c6763, #c6d6d3);
+	--sun: light-dark(#f8cc84, #ece5cf);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
 h1, h2, p, ul { margin: 0; padding: 0; font-size: inherit; }
-h1, h2 { font-weight: 600; }
+h1, h2 { font-weight: 500; }
 ul { list-style: none; }
-main { max-width: 62rem; margin: 0 auto; padding: 3rem 1.5rem 4rem; overflow-wrap: anywhere; }
+main { position: relative; max-width: 58rem; margin: 0 auto; padding: 3rem 1.5rem 6rem; overflow-wrap: anywhere; }
 .muted { color: var(--muted); }
-.alert { color: var(--alert); font-weight: 600; }
-.strong { font-weight: 600; }
+.alert { color: var(--alert); }
+.strong { font-weight: 500; }
 .passed { color: var(--pass); }
-.small { font-size: 0.8125rem; }
+.small { font-size: 0.875rem; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 0.25rem; }
-#asks :focus-visible { outline-color: var(--bg); }
 
-h1 { margin: 0.375rem 0 0.625rem; font-size: 1.875rem; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
-h2 { font-size: 1rem; }
+h1 { margin: 0.375rem 0 0.625rem; font-size: 2.25rem; line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; }
+h2 { font-size: 1.125rem; }
 #why { margin-bottom: 0.25rem; }
-#facts { display: flex; flex-wrap: wrap; column-gap: 1.25rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#facts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+#head { min-height: 16rem; --muted: light-dark(#42524d, #b4c5bf); }
+#head > * { max-width: min(29rem, 58%); } /* leaves the sky beside the words to the sun and the birds */
+#facts .strong { color: var(--text); }
+#facts .call { flex: none; max-width: 100%; margin-right: 100%; padding: 0.25rem 1rem; border-radius: 1.25rem; background: var(--alert); color: var(--bg); font-weight: 500; }
 
-#asks { margin-top: 2rem; padding: 0.25rem 1.5rem; border-radius: 0.625rem; background: var(--text); color: var(--bg); }
+/* The landscape: the sun and the light rise with the requirements met, and each bird is an agent at work. Clouds and mist only drift. */
+@property --risen { syntax: '<number>'; inherits: true; initial-value: 0; }
+#sky {
+	--dusk: calc((1 - var(--risen)) * 100%);
+	position: absolute; inset: 0 0 auto; height: 20rem; overflow: hidden; transition: --risen 4s cubic-bezier(0.3, 0, 0.2, 1);
+	background: linear-gradient(color-mix(in oklab, var(--day), var(--dawn) var(--dusk)), color-mix(in oklab, var(--day-low), var(--dawn-low) var(--dusk)) 88%);
+}
+#sky > * { position: absolute; }
+#stars { inset: 0; fill: light-dark(transparent, rgb(236 229 207 / 0.8)); }
+#sun { right: max(9vw, calc(50% - 26rem)); bottom: 1.5rem; width: 4.5rem; aspect-ratio: 1; border-radius: 50%; background: var(--sun); translate: 0 calc(-10.75rem * var(--risen)); }
+#sun::before { content: ""; position: absolute; inset: -7rem; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--sun) 55%, transparent), color-mix(in srgb, var(--sun) 16%, transparent) 50%, transparent); animation: glow 9s ease-in-out infinite; }
+.cloud, .mist { --puff: radial-gradient(closest-side, var(--cloud), transparent); }
+.cloud { left: 0; width: 26rem; height: 5rem; background: var(--puff) 0 60% / 60% 60% no-repeat, var(--puff) 55% 0 / 55% 90% no-repeat, var(--puff) 100% 75% / 55% 50% no-repeat; animation: drift 240s linear infinite; }
+.mist { left: -20%; bottom: 1.25rem; width: 140%; height: 5rem; background: var(--puff) 12% 50% / 45% 100% no-repeat, var(--puff) 85% 70% / 50% 80% no-repeat; opacity: calc(0.95 - 0.55 * var(--risen)); animation: sway 64s ease-in-out infinite; }
+.land { left: 0; bottom: -1px; width: 100%; height: 8.5rem; }
+#birds { --reach: min(17rem, 50vw - 16rem); right: calc(max(9vw, 50% - 26rem) + 7rem); bottom: 11.5rem; }
+.bird { position: absolute; animation: across 46s ease-in-out infinite; }
+.bird svg { overflow: visible; animation: climb 46s ease-in-out infinite; }
+.bird path { fill: none; stroke: var(--bird); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; animation: wing 2.6s ease-in-out infinite; }
+/* Every loop takes its phase from the clock, so the scene goes on where it was when the page reloads. */
+#sky *, #sun::before { animation-delay: calc((var(--clock) + var(--i, 0) + var(--turn, 0)) * -1s); }
+.bird svg { --turn: 11.5; }
+.still #sky { transition: none; }
+.still #sky *, .still #sun::before { animation-play-state: paused; }
+@keyframes glow { 50% { opacity: 0.7; } }
+@keyframes drift { from { transform: translateX(-28rem); } to { transform: translateX(100vw); } }
+@keyframes sway { 50% { transform: translateX(9%); } }
+@keyframes across { 50% { transform: translateX(calc(-1 * var(--reach))); } }
+@keyframes climb { 50% { transform: translateY(-2.25rem); } }
+@keyframes wing { 0%, 55%, 100% { transform: scaleY(1); } 70% { transform: scaleY(0.45); } 85% { transform: scaleY(1.2); } }
+#motion { position: absolute; z-index: 1; top: 0.75rem; right: 0.75rem; display: grid; place-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; background: none; color: light-dark(#42524d, #b4c5bf); cursor: pointer; }
+#motion:hover { background: color-mix(in srgb, var(--card) 55%, transparent); }
+#motion svg { fill: currentColor; }
+@media (prefers-reduced-motion: reduce) {
+	#sky { transition: none; }
+	#sky *, #sun::before { animation: none; }
+	#motion { display: none; }
+	.cloud { translate: calc(var(--i) * 0.3vw); }
+	.bird { translate: max(var(--i) * -0.55rem, -1 * var(--reach)) calc(var(--i) * 0.12rem); }
+}
+
+#asks { --line: color-mix(in srgb, var(--text) 15%, transparent); padding: 0.5rem 1.75rem; border-radius: 1.25rem; background: var(--card); box-shadow: 0 1px 2px rgb(40 60 50 / 0.05), 0 0.75rem 2.5rem rgb(40 60 50 / 0.08); }
 .ask { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; align-items: center; gap: 0.75rem 2rem; padding: 1.125rem 0; }
-.ask + .ask { border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
-.ask p { max-width: 60ch; margin-top: 0.125rem; }
+.ask + .ask { border-top: 1px solid var(--line); }
+.ask p { max-width: 60ch; margin-top: 0.125rem; color: var(--muted); }
 .options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.options button { min-height: 2.25rem; padding: 0.25rem 0.875rem; border: 1px solid currentColor; border-radius: 0.375rem; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
-.options button:hover { background: color-mix(in srgb, var(--bg) 18%, transparent); }
-.options button:first-child:not([aria-pressed=false]), .options button[aria-pressed=true] { background: var(--bg); color: var(--text); border-color: var(--bg); }
+.options button { min-height: 2.75rem; padding: 0.25rem 1.125rem; border: 1px solid color-mix(in srgb, var(--text) 50%, transparent); border-radius: 1.375rem; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }
+.options button:hover { border-color: var(--pass); }
+.options button:first-child:not([aria-pressed=false]), .options button[aria-pressed=true] { background: var(--pass); color: var(--bg); border-color: var(--pass); }
 .options button[aria-pressed=true]::before { content: "✓ "; }
 .typed { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.125rem 0.5rem; }
 .options:has(button:not([hidden])) .typed { display: none; }
 
-section { margin-top: 2.75rem; }
-.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; }
-#key { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
-#key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+section { margin-top: 3.5rem; }
+#asks[hidden] + section { margin-top: 2rem; }
 #chart { position: relative; margin-top: 0.75rem; padding-top: 1.75rem; }
 #axis { position: absolute; inset: 0; pointer-events: none; }
 #axis text { font: 13px system-ui, sans-serif; fill: var(--muted); }
-#axis text.now { fill: var(--text); font-weight: 600; }
-.grid { stroke: var(--line); }
-.now { stroke: var(--text); }
-text.now { stroke: none; }
+#axis text.now { fill: var(--text); }
+line { stroke: var(--review); }
 svg { display: block; }
 summary { list-style: none; cursor: pointer; }
 .more { white-space: nowrap; }
@@ -91,7 +143,7 @@ summary { list-style: none; cursor: pointer; }
 details[open] > summary .more::after, details[open] > summary.more::after { rotate: 45deg; margin-bottom: 0.25em; }
 summary::-webkit-details-marker { display: none; }
 .row { position: relative; }
-.line { display: grid; grid-template-columns: var(--names) minmax(0, 1fr) var(--state); column-gap: var(--gap); align-items: center; min-height: 2.5rem; padding: 0.375rem 0; }
+.line { display: grid; grid-template-columns: var(--names) minmax(0, 1fr) var(--state); column-gap: var(--gap); align-items: center; min-height: 3rem; padding: 0.5rem 0; }
 .row .state { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 summary.line:hover .name, .need summary:hover { text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 0.2em; }
 .runs { position: relative; padding: 0.25rem 0 1rem calc(var(--names) + var(--gap)); background: var(--bg); }
@@ -99,24 +151,34 @@ summary.line:hover .name, .need summary:hover { text-decoration: underline; text
 .runs li > * { display: block; }
 .fold { padding: 0.625rem 0; color: var(--muted); }
 .bar-work { fill: var(--work); }
-.bar-review { fill: var(--review); stroke: var(--work); }
-.bar-pass { fill: var(--pass); }
-.bar-late, .bar-failed { fill: var(--alert); }
-.bar-expected { fill: none; stroke: var(--muted); stroke-dasharray: 3 3; }
-.mark { fill: none; stroke: var(--bg); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.mark.back { stroke: var(--text); }
+.bar-review { fill: var(--review); }
+.bar-ended { fill: var(--ended); }
+.bar-failed { fill: var(--alert); }
+.bar-late { fill: light-dark(#dfb06a, #b98d4c); }
+.bar-expected { fill: var(--line); }
+.mark { fill: none; stroke: var(--pass); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mark.back { stroke: var(--muted); }
+.mark.failed, .met .mark { stroke: var(--bg); }
+.met { fill: var(--pass); }
 #latest { margin-top: 0.875rem; }
 
 #needs ul { display: grid; grid-auto-flow: column; grid-template: repeat(var(--half), auto) / repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 3rem; margin-top: 0.625rem; }
-.need { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.625rem; --pad: 0.375rem; }
-.need svg { margin-top: calc(var(--pad) + 0.15rem); }
+.need { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: 0.625rem; --pad: 0.5rem; }
+.need svg { margin-top: calc(var(--pad) + 0.3rem); }
 .need summary, .need > span { padding: var(--pad) 0; }
 .need p { padding-bottom: var(--pad); }
 
 @media (max-width: 40rem) {
-	main { padding: 1.75rem 1.125rem 3rem; }
-	h1 { font-size: 1.5rem; }
-	#facts .alert { flex-basis: 100%; }
+	main { padding: 11rem 1.25rem 4rem; }
+	#head { min-height: 0; padding-bottom: 1.75rem; }
+	#head > * { max-width: none; }
+	#sky { height: 10.5rem; }
+	#sun { right: 18vw; bottom: 0.5rem; width: 3rem; translate: 0 calc(-5.75rem * var(--risen)); }
+	#sun::before { inset: -4rem; }
+	.cloud { width: 13rem; height: 2.5rem; }
+	.land { height: 4.75rem; }
+	#birds { --reach: 7rem; right: 40vw; bottom: 6rem; scale: 0.8; }
+	h1 { font-size: 1.625rem; }
 	#asks { padding-inline: 1.125rem; }
 	.ask { grid-template-columns: minmax(0, 1fr); }
 	.line { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.25rem; }
@@ -132,18 +194,32 @@ summary.line:hover .name, .need summary:hover { text-decoration: underline; text
 }
 </style>
 <body>
+<div id="sky" aria-hidden="true">
+	<svg id="stars" width="100%" height="100%"><circle cx="6%" cy="28" r="1"/><circle cx="14%" cy="36" r="0.8"/><circle cx="24%" cy="20" r="1.2"/><circle cx="37%" cy="30" r="0.8"/><circle cx="46%" cy="18" r="1"/><circle cx="55%" cy="40" r="1"/><circle cx="63%" cy="30" r="1.2"/><circle cx="70%" cy="110" r="0.8"/><circle cx="76%" cy="22" r="0.8"/><circle cx="88%" cy="34" r="1"/><circle cx="94%" cy="92" r="1.2"/><circle cx="97%" cy="18" r="0.8"/></svg>
+	<div id="sun"></div>
+	<div class="cloud" style="top: 1rem; --i: 55"></div>
+	<div class="cloud" style="top: 5.5rem; scale: 0.7; --i: 150"></div>
+	<div class="cloud" style="top: 2.75rem; scale: 0.85; --i: 215"></div>
+	<div id="birds"></div>
+	<svg class="land" viewBox="0 0 1200 136" preserveAspectRatio="none"><path fill="var(--far)" d="M0 70C70 52 120 26 190 30S320 74 420 66 560 34 650 44 800 84 890 60 1030 4 1100 10 1165 18 1200 34V136H0Z"/></svg>
+	<div class="mist"></div>
+	<svg class="land" viewBox="0 0 1200 136" preserveAspectRatio="none"><path fill="var(--mid)" d="M0 88C150 48 300 58 470 82S800 104 940 74 1130 52 1200 64V136H0Z"/><path fill="var(--near)" d="M0 112C200 82 380 90 600 106S980 112 1200 86V136H0Z"/><path fill="var(--bg)" d="M0 124C260 134 420 108 680 116S1040 136 1200 118V136H0Z"/></svg>
+</div>
+<button id="motion" type="button" data-row="motion"></button>
 <main>
-	<p id="goal" class="muted"></p>
-	<h1 id="headline"></h1>
-	<p id="why" hidden></p>
-	<p id="facts"></p>
+	<header id="head">
+		<p id="goal" class="muted"></p>
+		<h1 id="headline"></h1>
+		<p id="why" hidden></p>
+		<p id="facts"></p>
+	</header>
 	<div id="asks" hidden></div>
+	<section id="needs" hidden><h2>Requirements</h2><ul></ul></section>
 	<section id="work" hidden>
-		<div class="top"><h2>Work and reviews</h2><div id="key" class="small muted"></div></div>
+		<h2>Timeline</h2>
 		<div id="chart"></div>
 		<p id="latest" class="small muted"></p>
 	</section>
-	<section id="needs" hidden><h2>Requirements</h2><ul></ul></section>
 </main>
 <script>
 const MIN = 60000
@@ -218,7 +294,7 @@ function standing(w, t) {
 	const open = live.filter((r) => !r.end)
 	const late = open.filter((r) => isLate(r, t))
 	if (live.some((r) => r.result === 'failed')) return { text: 'Failed', style: 'alert', failed: true }
-	if (late.length) return { text: `${span(t - Math.min(...late.map((r) => r.due)))} late`, style: 'alert' }
+	if (late.length) return { text: `${span(t - Math.min(...late.map((r) => r.due)))} over`, style: 'alert' }
 	if (waits(w)) return { text: 'Waits for you', style: 'strong' }
 	if (open.length) {
 		const left = Math.max(...open.map((r) => r.due)) - t
@@ -229,11 +305,47 @@ function standing(w, t) {
 	return { text: live.some((r) => r.kind === 'review') ? 'Passed' : 'Delivered', style: 'passed', finished: true }
 }
 
+/* The scene: how far the sun has risen, from 0 to 1, and one bird for each agent at work, up to nine. Its clock, in seconds, leaves out the time it stood still and starts again after a whole number of every loop. */
+let { risen = 0, still, lag = 0 } = history.state || {}
+const now = () => (Date.now() / 1000 - lag) % 861120
+document.body.style.setProperty('--clock', still ?? now())
+$('sky').style.setProperty('--risen', risen)
+function drawScene(share, agents) {
+	if (share !== risen) {
+		risen = share
+		remember({ risen })
+		getComputedStyle($('sky')).getPropertyValue('--risen') /* settles the old height first, so that the sun moves from there */
+		$('sky').style.setProperty('--risen', risen)
+	}
+	const flock = Math.min(agents, 9)
+	if ($('birds').childElementCount !== flock) $('birds').replaceChildren(...Array.from({ length: flock }, (_, i) => {
+		const size = 1 - (i % 3) * 0.16
+		const bird = el('div', { className: 'bird' }, svg('svg', { width: 24 * size, height: 10 * size, viewBox: '-12 -7 24 10' }, svg('path', { d: 'M-11-1Q-6-7 0 0Q6-7 11-1' })))
+		bird.style = `--i: ${i * 2.7}; top: ${(i % 3) * 18 + (Math.floor(i / 3) % 2) * 9 - 9}px`
+		return bird
+	}))
+}
+function drawMotion() {
+	const paused = still !== undefined
+	document.body.classList.toggle('still', paused)
+	$('motion').title = $('motion').ariaLabel = paused ? 'Play the landscape' : 'Pause the landscape'
+	$('motion').replaceChildren(svg('svg', { width: 14, height: 14, viewBox: '0 0 14 14' }, svg('path', { d: paused ? 'M3 1 12 7 3 13Z' : 'M2.5 1.5h3v11h-3zM8.5 1.5h3v11h-3z' })))
+}
+$('motion').onclick = () => {
+	if (still === undefined) still = now()
+	else {
+		lag = Date.now() / 1000 - still
+		still = undefined
+	}
+	remember({ still, lag })
+	drawMotion()
+}
+drawMotion()
+
 /* The headline, the facts under it and the latest result. Returns whether the run is done. */
 function drawWords(t) {
 	const all = work.flatMap((w) => w.runs.map((r) => ({ ...r, name: w.name })))
 	const open = all.filter((r) => !r.end)
-	const late = open.filter((r) => isLate(r, t))
 	const failed = work.filter((w) => standing(w, t).failed)
 	const left = work.filter((w) => !standing(w, t).finished).length
 	const met = needs.filter((n) => n.met).length
@@ -241,38 +353,32 @@ function drawWords(t) {
 	const done = work.length > 0 && needs.length > 0 && met === needs.length && !open.length && !left && !asks.length && !problems.length
 	/* Something is left to do, nothing was recorded for a while, and neither a running agent nor the reader explains the wait. */
 	const silent = all.length > 0 && t - last >= 10 * MIN && (open.length ? open.every((r) => t - (r.due || r.start + 30 * MIN) >= 10 * MIN) : !asks.length && (left > 0 || met < needs.length))
-	const names = [...new Set(late.map((r) => r.name))]
-	/* What is wrong, worst first. The headline takes the first unless a decision comes before it; the facts take the rest. */
-	const wrong = {
-		failed: failed.length && (failed.length === 1 ? `${failed[0].name} failed` : `${failed.length} pieces of work failed`),
-		silent: silent && `No update for ${span(t - last)}`,
-		late: late.length && (names.length === 1 ? `${names[0]} is ${span(t - Math.min(...late.map((r) => r.due)))} late` : `${names.length} pieces of work are late`)
-	}
-	const lead = asks.length ? undefined : Object.keys(wrong).find((k) => wrong[k])
+	const broken = failed.length && (failed.length === 1 ? `${failed[0].name} failed` : `${failed.length} pieces of work failed`)
+	const stalled = silent && `No update for ${span(t - last)}`
+	const fine = open.length && !silent && !problems.length ? ', nothing needs you' : ''
 
 	const headline = done ? `Done, with ${needs.length === 1 ? 'the requirement' : `all ${needs.length} requirements`} met`
-		: asks.length ? (asks.length === 1 ? 'One decision needs you' : `${asks.length} decisions need you`)
-		: lead ? wrong[lead]
-		: open.length ? `${count(open.length, 'agent')} at work${problems.length ? '' : ', nothing needs you'}`
+		: asks.length ? (asks.length === 1 ? 'One question for you' : `${asks.length} questions for you`)
+		: broken ? broken + fine
+		: stalled ? stalled
+		: open.length ? `${count(open.length, 'agent')} at work${fine}`
 		: !all.length ? 'Ready to start'
 		: left ? `No agent is running, ${count(left, 'piece')} of work left`
 		: met < needs.length ? `All work delivered, ${count(needs.length - met, 'requirement')} still open`
 		: 'All work delivered'
 	$('goal').textContent = goal
 	$('headline').textContent = headline
-	$('headline').className = lead ? 'alert' : ''
-	const why = lead === 'failed' && failed.length === 1 ? failed[0].runs.filter((r) => r.result === 'failed').pop().note : ''
+	const why = !asks.length && failed.length === 1 ? failed[0].runs.filter((r) => r.result === 'failed').pop().note : ''
 	$('why').hidden = !why
 	$('why').textContent = why && stop(why)
 	document.title = goal ? `${headline} · ${goal}` : headline
 
 	const facts = []
 	const fact = (words, className = '') => facts.push(el('span', { className }, words))
-	if (problems.length) fact(`${problems[0]} Ask the orchestrator to repair the record.`, 'alert')
-	else if (silent) fact(lead === 'silent' ? 'Check the orchestrator' : `${wrong.silent}, check the orchestrator`, 'alert')
-	else if (lead && open.length) fact('Nothing needs you')
-	if (wrong.failed && lead !== 'failed') fact(wrong.failed, 'alert')
-	if (wrong.late && lead !== 'late') fact(wrong.late, 'alert')
+	if (problems.length) fact(`${problems[0]} Ask the orchestrator to repair the record.`, 'call')
+	if (silent) fact(asks.length || broken ? `${stalled}, check the orchestrator` : 'Check the orchestrator', 'call')
+	if (broken && asks.length) fact(broken, 'strong')
+	if (!done && !open.length && !asks.length && !silent && !problems.length) fact('No question for you')
 	if (needs.length && !done) fact(`${met} of ${needs.length} requirements met`)
 	if (all.length) {
 		const first = Math.min(...all.map((r) => r.start))
@@ -284,6 +390,7 @@ function drawWords(t) {
 	const told = failed.length ? all.filter((r) => r.result === 'failed' && failed.some((w) => w.name === r.name)) : all.filter((r) => r.end)
 	const latest = !done && !why && told.sort((a, b) => b.end - a.end)[0]
 	$('latest').textContent = latest ? `${failed.length ? '' : 'Last result, '}${clock(latest.end)}: ${latest.name} ${RESULTS[latest.result]}.${latest.note ? ` ${stop(latest.note)}` : ''}` : ''
+	drawScene(needs.length && met / needs.length, silent ? 0 : open.length)
 	return done
 }
 
@@ -310,15 +417,12 @@ function drawAsks() {
 }
 
 const MARKS = { pass: 'M-3.5 .2-1 2.8 3.5-2.6', back: 'M4 0H-3.5M-.8-2.8-3.6 0-.8 2.8', failed: 'M-2.8-2.8 2.8 2.8M2.8-2.8-2.8 2.8' }
-const rect = (cls, x, y, width) => {
-	const inset = cls === 'bar-review' || cls === 'bar-expected' ? 0.5 : 0
-	return svg('rect', { class: cls, x: x + inset, y: y + inset, width: Math.max(2, width - 2 * inset), height: BAR - 2 * inset, rx: 3 })
-}
+const rect = (cls, x, y, width) => svg('rect', { class: cls, x, y, width: Math.max(2, width), height: BAR, rx: 5 })
 
-/* One row's bars. Runs that overlap in time stack. */
-function bars(w, x, width, t, used, lines) {
+/* One row's bars, crossed by the line for now where the row has its own. Runs that overlap in time stack. */
+function bars(w, x, width, t, line) {
 	const ends = []
-	const root = svg('svg', { width, 'aria-hidden': 'true' }, ...lines.map(([cls, at]) => svg('line', { class: cls, x1: at, x2: at, y1: -3, y2: '100%' })))
+	const root = svg('svg', { width, 'aria-hidden': 'true' }, ...(line === undefined ? [] : [svg('line', { x1: line, x2: line, y1: -3, y2: '100%' })]))
 	for (const r of w.runs) {
 		const until = r.end || t
 		let lane = ends.findIndex((end) => end <= r.start)
@@ -328,13 +432,11 @@ function bars(w, x, width, t, used, lines) {
 		const late = isLate(r, t)
 		const from = Math.min(x(r.start), width - 4)
 		const to = Math.max(from + 3, x(late ? Math.max(r.start, r.due) : until) - (r.end ? 1.5 : 0))
-		const kind = r.result === 'pass' ? 'pass' : r.result === 'failed' ? 'failed' : r.kind
-		used.add(kind)
-		if (!r.end && r.due > t) { root.append(rect('bar-expected', x(Math.max(t, r.start)), y, x(r.due) - x(Math.max(t, r.start)))); used.add('expected') }
+		const kind = r.result === 'failed' ? 'failed' : r.end ? 'ended' : r.kind
+		if (!r.end && r.due > t) root.append(rect('bar-expected', x(Math.max(t, r.start)), y, x(r.due) - x(Math.max(t, r.start))))
 		root.append(rect(`bar-${kind}`, from, y, to - from))
-		if (late) { root.append(rect('bar-late', to, y, x(t) - to)); used.add('late') }
+		if (late) root.append(rect('bar-late', to, y, x(t) - to))
 		const mark = isBack(r) ? 'back' : MARKS[r.result] && r.result
-		if (mark === 'back') used.add('back')
 		if (mark && to - from >= 12) root.append(svg('path', { class: `mark ${mark}`, d: MARKS[mark], transform: `translate(${to - from < 22 ? (from + to) / 2 : to - 10} ${y + BAR / 2})` }))
 	}
 	root.setAttribute('height', Math.max(1, ends.length) * (BAR + 4) - 4)
@@ -382,36 +484,33 @@ function drawChart(t, done) {
 	const to = Math.max(last, from + 20 * MIN)
 	const x = (at) => ((at - from) / (to - from)) * width
 
-	/* Lines are placed from the start of the bars, labels from the start of the chart and never past its edges. */
+	/* The line for now is placed from the start of the bars, labels from the start of the chart and never past its edges. */
 	const place = (at) => Math.min(total - LABEL, Math.max(LABEL, left + x(at)))
-	const lines = []
+	const line = runs.length && !done ? Math.min(x(t), width - 0.5) : undefined
 	const labels = []
 	if (runs.length) {
-		const step = [5, 10, 15, 20, 30, 60, 120, 240, 360, 720].find((m) => (width / ((to - from) / MIN)) * m >= 64) || 1440 * Math.ceil(64 * (to - from) / MIN / width / 1440)
+		const step = [5, 10, 15, 20, 30, 60, 120, 240, 360, 720].find((m) => (width / ((to - from) / MIN)) * m >= 150) || 1440 * Math.ceil(150 * (to - from) / MIN / width / 1440)
 		const midnight = new Date(from).setHours(0, 0, 0, 0)
 		for (let at = midnight + Math.ceil((from - midnight) / (step * MIN)) * step * MIN; at <= to; at += step * MIN) {
 			const clear = place(at) === left + x(at) && (done || Math.abs(place(at) - place(t)) > 40)
-			if (clear) lines.push(['grid', x(at)])
 			if (clear) labels.push([new Date(at).getHours() || new Date(at).getMinutes() ? clock(at) : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), place(at)])
 		}
-		if (!done) lines.push(['now', Math.min(x(t), width - 0.5)])
 		if (!done) labels.push(['Now', place(t)])
 	}
 
-	const used = new Set()
 	const nodes = shown.map((w) => {
-		const line = el(w.runs.length ? 'summary' : 'div', { className: 'line' },
+		const head = el(w.runs.length ? 'summary' : 'div', { className: 'line' },
 			el('span', { className: 'name' }, w.runs.length ? opener(w.name) : w.name),
-			...(narrow && !w.runs.length ? [] : [bars(w, x, width, t, used, narrow ? lines : [])]),
+			...(narrow && !w.runs.length ? [] : [bars(w, x, width, t, narrow ? line : undefined)]),
 			el('span', { className: `state small ${w.now.style}` }, w.now.text))
-		if (!w.runs.length) return el('div', { className: 'row' }, line)
-		line.dataset.row = w.id
-		line.onclick = (e) => {
+		if (!w.runs.length) return el('div', { className: 'row' }, head)
+		head.dataset.row = w.id
+		head.onclick = (e) => {
 			e.preventDefault()
 			toggle(w.id, !opened.has(w.id))
 			draw()
 		}
-		return el('details', { className: 'row', open: opened.has(w.id) }, line, runList(w, t))
+		return el('details', { className: 'row', open: opened.has(w.id) }, head, runList(w, t))
 	})
 	if (folded.length) {
 		const fold = el('summary', { className: 'fold more', onclick: (e) => { e.preventDefault(); foldOpen = !foldOpen; remember({ foldOpen }); draw() } }, `${folded.length} finished`)
@@ -422,21 +521,10 @@ function drawChart(t, done) {
 	box.replaceChildren(axis, ...nodes)
 
 	const height = box.clientHeight
-	const top = box.querySelector('.row').offsetTop
 	axis.setAttribute('height', height)
-	for (const [cls, at] of lines) {
-		const y1 = cls === 'now' ? 20 : top
-		axis.append(svg('line', { class: cls, x1: left + at, x2: left + at, y1, y2: narrow ? top : height }))
-	}
+	if (line !== undefined) axis.append(svg('line', { x1: left + line, x2: left + line, y1: 20, y2: narrow ? box.children[1].offsetTop : height }))
 	for (const [words, at] of labels) axis.append(svg('text', { class: words === 'Now' ? 'now' : '', x: at, y: 14, 'text-anchor': 'middle' }, words))
 	if (held) box.querySelector(`[data-row="${held}"]`)?.focus({ preventScroll: true })
-
-	const words = { work: 'Work', review: 'Review', pass: 'Passed', back: 'Sent back', failed: 'Failed', late: 'Late', expected: 'Expected' }
-	$('key').replaceChildren(...Object.keys(words).filter((k) => used.has(k)).map((k) => {
-		const icon = svg('svg', { width: 18, height: BAR, 'aria-hidden': 'true' }, rect(`bar-${k === 'back' ? 'review' : k}`, 0, 0, 18))
-		if (MARKS[k]) icon.append(svg('path', { class: `mark ${k}`, d: MARKS[k], transform: `translate(9 ${BAR / 2})` }))
-		return el('span', {}, icon, words[k])
-	}))
 }
 
 function drawNeeds() {
@@ -444,7 +532,7 @@ function drawNeeds() {
 	$('needs').style.setProperty('--half', Math.ceil(needs.length / 2) || 1)
 	$('needs').querySelector('ul').replaceChildren(...needs.map((n, i) => {
 		const icon = svg('svg', { width: 16, height: 16, viewBox: '-8 -8 16 16', role: 'img', 'aria-label': n.met ? 'Met' : 'Not met yet' })
-		if (n.met) icon.append(svg('circle', { class: 'bar-pass', r: 8 }), svg('path', { class: 'mark', d: MARKS.pass }))
+		if (n.met) icon.append(svg('g', { class: 'met' }, svg('circle', { r: 8 }), svg('path', { class: 'mark', d: MARKS.pass })))
 		else icon.append(svg('circle', { r: 7, fill: 'none', stroke: 'currentColor' }))
 		const text = String(n.text || '')
 		if (!n.met || typeof n.met !== 'string') return el('li', { className: n.met ? 'need' : 'need muted' }, icon, el('span', {}, text))
@@ -470,10 +558,10 @@ try {
 	new ResizeObserver(draw).observe(document.querySelector('main'))
 	setInterval(draw, 15000)
 } catch (error) {
-	document.querySelector('main').replaceChildren(
+	document.querySelector('main').replaceChildren(el('header', { id: 'head' },
 		el('h1', {}, 'The progress record cannot be read'),
-		el('p', {}, 'The run may still be going. Ask the orchestrator to repair the record.'),
-		el('p', { className: 'small muted' }, error.message))
+		el('p', { id: 'facts' }, el('span', { className: 'call' }, 'Ask the orchestrator to repair the record'), el('span', {}, 'The run may still be going')),
+		el('p', { className: 'small muted' }, error.message)))
 }
 </script>
 </body>
