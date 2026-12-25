@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import subprocess
 import sys
@@ -76,9 +77,27 @@ class ProgressTest(unittest.TestCase):
         self.assertEqual([r.get('result') for r in self.record(end)['work'][0]['runs']], ['pass', 'pass'])
 
     def test_own_work_starts_and_ends_in_one_call(self):
-        own = {'work': 'Final check', 'agent': 'Orchestrator'}
-        got = self.record(PLAN, {'end': [{**own, 'result': 'pass', 'note': 'x'}], 'start': [{**own, 'kind': 'review', 'minutes': 2}]})
-        self.assertEqual([r.get('result') for r in got['work'][1]['runs']], ['pass'])
+        own = {'work': 'Final check', 'agent': 'Orchestrator: C High'}
+        self.record(PLAN)
+        for agent in ('Orchestrator', own['agent']):
+            got = self.record({'end': [{**own, 'agent': agent, 'result': 'pass', 'note': 'x'}], 'start': [{**own, 'kind': 'review', 'minutes': 2}]})
+        self.assertEqual([(r['agent'], r.get('result')) for r in got['work'][1]['runs']], [(own['agent'], 'pass')] * 2)
+
+    def test_a_start_names_the_model(self):
+        self.record(PLAN)
+        for agent in ('Orchestrator', 'Orchestrator:', ': A High', 'A High', 'Worker: via B CLI', 'Worker: (tag)'):
+            with self.subTest(agent=agent):
+                self.refuse({'start': [{**WORKER, 'agent': agent}]}, 'Orchestrator: <model> <effort>')
+        self.record({'start': [{**WORKER, 'agent': 'Orchestrator: model unknown'}]})
+
+    def test_needs_no_system_encoding_and_no_locks(self):
+        without_locks = 'import runpy, sys; sys.modules["fcntl"] = None; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name="__main__")'
+        body = json.dumps({**PLAN, 'goal': '导出'}, ensure_ascii=False).encode('utf-8')
+        env = {**os.environ, 'PYTHONIOENCODING': 'ascii', 'PYTHONUTF8': '0', 'LC_ALL': 'C'}
+        for args in ([], ['--show']):
+            done = subprocess.run([sys.executable, '-c', without_locks, SCRIPT, self.page, *args], input=body, capture_output=True, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout.decode('utf-8'))['goal'], '导出')
 
     def test_a_page_the_browser_cannot_open_is_refused(self):
         self.page = self.page.with_suffix('.md')
@@ -92,8 +111,8 @@ class ProgressTest(unittest.TestCase):
 
     def test_text_cannot_leave_the_data_block(self):
         nasty = '\n</script><script>alert("1")</script><!-- \\1 导出'
-        got = self.record({**PLAN, 'goal': nasty}, {'start': [{**WORKER, 'agent': nasty}]})
-        self.assertEqual((got['goal'], got['work'][0]['runs'][0]['agent']), (nasty.strip(), nasty.strip()))
+        got = self.record({**PLAN, 'goal': nasty}, {'start': [{**WORKER, 'agent': 'Worker: ' + nasty}]})
+        self.assertEqual((got['goal'], got['work'][0]['runs'][0]['agent']), (nasty.strip(), 'Worker: ' + nasty))
         written = self.page.read_text(encoding='utf-8')
         self.assertNotIn('<', written[written.index('id="data">') + 10:written.index('\n</script>\n<!-- END OF DATA -->')])
         template = (SCRIPT.parent.parent / 'assets' / 'progress.html').read_text(encoding='utf-8')

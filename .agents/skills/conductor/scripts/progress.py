@@ -20,11 +20,14 @@ One call takes every event that has happened since the last call:
   notes         {"any key": "anything else to keep: verification plan, workspace, session ID"}
 
 kind      "review" for a reviewer, a verifier or your own check, otherwise "work"
-agent     the role line without its bullet, or "Orchestrator" for your own work
+agent     the role line without its bullet; for your own work, "Orchestrator: <model> <effort>"
+          with the model and effort you run on, or "Orchestrator: model unknown" if nothing
+          tells you
 minutes   how long you expect the run to take
 result    "done" for work; the verdict you accept for a review: "pass", "revise" or "redo";
           "failed" for a run that died or stalled
-end       closes the open run of that work; add "agent" when runs of different agents are open
+end       closes the open run of that work; when runs of different agents are open, add "agent",
+          of which the role is enough
 
 A call applies its ends before its starts, so that a returned worker and its reviewer fit in one
 call. Ends with agent "Orchestrator" come last, so that your own check can start and end in one.
@@ -119,7 +122,7 @@ def end(record, event):
     if result not in RESULTS[run['kind']]:
         raise Refused(f'the result of a {run["kind"]} run is one of {", ".join(RESULTS[run["kind"]])}, not {result!r}')
     ended = moment(event)
-    if datetime.fromisoformat(ended) < datetime.fromisoformat(run['start']):
+    if datetime.fromisoformat(ended) < datetime.fromisoformat(moment({'at': run['start']})):
         raise Refused(f'the end {ended} is before the start {run["start"]}')
     run.update(end=ended, result=result, note=text(event.get('note'), 'note'))
 
@@ -130,7 +133,10 @@ def start(record, event):
         raise Refused(f'kind is "work" or "review", not {kind!r}')
     if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or not 0 < minutes <= 525600:
         raise Refused('minutes must be a number above 0 and at most 525600')
-    work['runs'].append({'kind': kind, 'agent': text(event.get('agent'), 'agent'), 'start': moment(event), 'minutes': minutes})
+    agent = text(event.get('agent'), 'agent')
+    if not re.match(r'[^:]*[^:\s][^:]*:\s*(?!via\b|\()\S', agent):
+        raise Refused(f'agent names the role and the model, such as "Orchestrator: <model> <effort>", not {agent!r}')
+    work['runs'].append({'kind': kind, 'agent': agent, 'start': moment(event), 'minutes': minutes})
 
 
 def own(event):
@@ -234,6 +240,8 @@ def save(page, events):
 
 
 def main(argv):
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding='utf-8')
     if {'-h', '--help'} & set(argv):
         print(__doc__.strip())
         return 0
@@ -250,7 +258,7 @@ def main(argv):
             print(json.dumps(load(page)[1], indent=2, ensure_ascii=False))
             return 0
         try:
-            events = json.loads(sys.stdin.read())
+            events = json.loads(sys.stdin.buffer.read())
         except ValueError as error:
             raise Refused(f'the events are not valid JSON ({error})') from None
         record = save(page, events)
