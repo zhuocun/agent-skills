@@ -28,9 +28,9 @@ Worker output is not integrated directly: every worker deliverable passes throug
 
 ## Run it to done
 
-Before dispatching anything, define the to-dos and the definition of done (DoD): the highest quality standard you can achieve and verify within the user's scope, constraints and budget. Keep every existing requirement, mandatory check and quality that must not regress. Never lower that standard.
+Before dispatching anything, define the to-dos and the definition of done (DoD): the best result in the world for this task. The most capable judge, human or AI, fully informed and deciding by the user's purpose, priorities and taste, would prefer no other result that humans or AI have made or could make within the user's scope, constraints and budget. Keep every existing requirement, mandatory check and quality that must not regress. Never lower that standard.
 
-Identify who will use the result, what they need to accomplish and where it could fail them even if the explicit checks pass. From the task evidence, infer what a leading practitioner would require for that use. Turn those material requirements into observable pass conditions in the DoD and plan their evidence under **Verification**. Keep worthwhile but optional improvements separate as stretch targets and report their results in the final summary.
+Identify who will use the result, what they need to accomplish and where it could fail them even if the explicit checks pass. From the task evidence, infer what a leading practitioner would require for that use. State each material requirement in the DoD as an observable outcome, with a concrete test or observation and the expected result that settle it. Prescribe how to achieve an outcome only where an existing requirement does.
 
 Get the user's consent before starting work beyond their scope, constraints or budget. When the work reveals a costly or irreversible effect that their request did not mention, get their consent before causing it, even when the wording of the request covers it. Add each item they approve to the DoD. After dispatch, use the original DoD plus only those approved additions for both acceptance and reporting. Track corrections and additional evidence on the progress page without rewriting the criteria to fit the result.
 
@@ -171,7 +171,7 @@ Before declaring a conductor task done, read in full every reference file this c
 - [ ] Every worker artifact, except a pure fact lookup or a mechanical summary you verified at the source in seconds, was integrated only when every reviewer position **Reviewer** requires held a `pass` you accepted or a `revise`/`redo` you rejected, with a pair decided under **Pair verdicts** in `references/dispatch.md`.
 - [ ] No subtask was reviewed again after its second failed review: it was pulled local or escalated to the user.
 - [ ] Verification followed the claim and risk plan in the DoD or on the progress page — evidence reuse passed the **Evidence reuse** checks in `references/review-and-evidence.md`, required independent execution ran, and further checks addressed iteration, coverage, invalidation or unresolved results (see **Verification**).
-- [ ] The DoD met **Quality** and **Run it to done** before dispatch. Acceptance and reporting used that DoD plus only user-approved additions, with stretch targets separate.
+- [ ] The DoD met **Quality** and **Run it to done** before dispatch. Acceptance and reporting used that DoD plus only user-approved additions.
 - [ ] **Orchestrator final gate** ran: each subtask checked against its goal, the whole result assessed in its intended use, conflicts reconciled, affected DoD items reverified, other findings handled proportionately and remaining gaps disclosed. The orchestrator personally inspected the evidence and completed its assigned and missing checks.
 - [ ] Judgment grounded in the source of truth — delegated agents' output treated as reference to verify rather than fact to adopt, and the integrated result checked against the DoD from the sources themselves.
 - [ ] When you worked from a summary, you followed **After a compaction** before the next dispatch or acceptance.
