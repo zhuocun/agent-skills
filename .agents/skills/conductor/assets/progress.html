@@ -593,12 +593,9 @@ const isLate = (r, t) => r.open && t - r.due >= MIN
 const isBack = (r) => SIGNS[r.result] === 'back'
 const key = (r) => [r.team, r.model].filter(Boolean).join(' · ')
 
-/* Whether run s, which began after run r ended, replaces its result: it does the work again, passes work that had failed, or repeats or settles that review. */
-const replaces = (s, r) => s.kind === 'work' || (r.kind === 'work' ? r.result === 'failed' && s.result === 'pass' : s.agent === r.agent || s.team === 'Orchestrator' || (r.result === 'failed' && s.role === r.role))
-
-/* What a piece of work stands at now, and the runs that decide it. */
+/* What a piece of work stands at now, and the runs that decide it: those that no later run followed. Runs side by side decide together. */
 function standing(w) {
-	const live = w.runs.filter((r, i) => r.open || !w.runs.some((s, j) => (s.start > r.end || (s.start === r.end && j > i)) && replaces(s, r)))
+	const live = w.runs.filter((r, i) => !w.runs.some((s, j) => s.start > r.end || (s.start === r.end && j > i)))
 	const open = live.filter((r) => r.open)
 	const failed = live.filter((r) => r.result === 'failed').pop()
 	const last = failed || open[0] || [...live].sort((a, b) => a.end - b.end).pop()
