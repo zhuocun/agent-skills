@@ -178,7 +178,11 @@ def decide(path, state):
         len(free), len(groups["waiting"]), len(groups["user"]))
     if free:
         return "work", ("%s. Do not end the turn. Do the first item now, with any others listed "
-                        "that are independent of it:%s" % (counts, listed(free[:SHOWN])))
+                        "that are independent of it:%s\nIf an item cannot go on, do not leave it as "
+                        "it is. Record why: `waiting` with a `check`, `user` with an `ask` and a "
+                        "`because`, or `after` with the ID it needs. If the user paused or stopped "
+                        "the loop, set `stop`. Then run `next` again."
+                        % (counts, listed(free[:SHOWN])))
     if held:
         return "idle", ("%s. Run each `check`, and set any item the user has already answered to "
                         "`ready`, with `tries` 0. If that changed the queue, run `next` again. If "

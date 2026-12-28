@@ -72,6 +72,13 @@ class NextTest(Base):
         self.assertLess(output.index('"T3"'), output.index('"T2"'))
         self.assertNotIn('"id": "T1"', output)
 
+    def test_work_says_how_to_record_an_item_that_cannot_go_on_and_a_pause(self):
+        self.write(item("T1", "doing"))
+        for text in (self.next(), self.end_turn()["reason"]):
+            for part in ("`waiting` with a `check`", "`user` with an `ask` and a `because`",
+                         "`after`", "set `stop`", "run `next` again"):
+                self.assertIn(part, text)
+
     def test_only_waiting_and_user_items_let_the_turn_end(self):
         self.write(item("T1", "waiting", check="test -f a; test -f b"),
                    item("T2", "user", ask="which?"), item("T3", after=["T2"]))
