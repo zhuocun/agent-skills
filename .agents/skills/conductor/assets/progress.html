@@ -48,6 +48,7 @@ if (disk && !reading) setTimeout(() => refresh(), 15000)
 	--worker: light-dark(#5b9b88, #6fae9b);
 	--reviewer: light-dark(#a797cb, #9c8cc4);
 	--advisor: light-dark(#c493a6, #b98399);
+	--shine: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.7));
 	--lift: 0 1px 2px rgb(40 60 50 / 0.05), 0 0.75rem 2.5rem rgb(40 60 50 / 0.08);
 }
 /* A theme sets the colours of the page, the sky, the land and what lives on it. Birds, boats and butterflies always stand for agents at work. */
@@ -158,7 +159,7 @@ summary::-webkit-details-marker { display: none; }
 @keyframes glow { 50% { opacity: var(--faint, 0.7); } }
 @keyframes drift { from { transform: translateX(-28rem); } to { transform: translateX(100vw); } }
 @keyframes across { 50% { transform: translateX(calc(-1 * var(--reach))); } }
-@keyframes climb { 50% { transform: translateY(-2.25rem); } }
+@keyframes climb { 50% { transform: translateY(var(--climb, -2.25rem)); } }
 @keyframes wing { 0%, 55%, 100% { transform: scaleY(1); } 70% { transform: scaleY(0.45); } 85% { transform: scaleY(1.2); } }
 @keyframes grow { from { transform: scale(0.2); opacity: 0; } }
 
@@ -218,62 +219,138 @@ summary::-webkit-details-marker { display: none; }
 [data-theme=ink] .mid use { fill: url(#wash-mid); }
 [data-theme=ink] #ridge svg { fill: light-dark(var(--mid), color-mix(in oklab, var(--tree) 55%, var(--mid))); }
 
-/* Lake. The flat view and the view from the water share the light and the ink, even while one gives way to the other. */
-[data-theme=lake] body { --high: var(--day); --low: var(--day-low); }
-[data-theme=lake] #head { min-height: min(42rem, 82vh); }
-@media (max-width: 40rem) {
-	/* Leave sky below the last line even when a warning wraps. */
-	[data-theme=lake] #head { min-height: 43rem; padding-bottom: 26.75rem; }
-	[data-theme=lake] #head #facts .call { font-size: 0.875rem; line-height: 1.4; padding-inline: 0.75rem; }
-	#sky #lake svg { position: absolute; left: -78%; top: 32%; width: 195%; height: 57%; overflow: visible; }
-}
-[data-theme=lake] #sky > :not(#lake, #world, #rise, #agents), [data-theme=lake] #sky:has(#world.lit) #agents { display: none; }
-[data-theme=lake] #agents { --agent: var(--ink); right: 32%; bottom: 51%; scale: 0.6; }
+/* Lake. The drawn view and the living one share the light, even while one gives way to the other. */
+/* No sun rises with the requirements here, so nothing makes the page paint itself anew for four seconds. */
+[data-theme=lake] body { --high: var(--day); --low: var(--day-low); transition: none; }
+[data-theme=lake] #sky > :not(#lake, #world, #rise, #agents) { display: none; }
+/* The drawn birds go as the living ones come. */
+[data-theme=lake] #sky:has(#world.lit) #agents { display: none; opacity: 0; transition: opacity 0.8s, display 0.8s allow-discrete; }
 #lake, #world { inset: 0; width: 100%; height: 100%; }
-#world { opacity: 0; }
-/* The light gathers at the horizon. Keep the whole sky above it quiet. */
-#lake::after {
-	content: ''; position: absolute; inset: 0;
-	background: linear-gradient(var(--top, rgb(15 30 55 / 0.24)), var(--veil, rgb(9 23 46 / 0.52)) var(--limit, 43%), transparent 70%);
-}
-#lake[data-light=night] { --veil: rgb(6 17 35 / 0.32); }
-#lake[data-light=day] { --veil: transparent; --top: transparent; }
+/* While a new size waits for its picture, the last one is cut, not stretched. */
+#world { opacity: 0; object-fit: cover; }
 #world.lit { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-	body:not(.still) #world.lit { transition: opacity 500ms; }
+	body:not(.still) #world.lit { transition: opacity 1.2s ease-in-out; }
 }
-#lake { --blue: #548fd1; --haze: #c5e2f5; --rock: #839dc4; --wood: #346a72; --snow: #f5f8ff; --pool: #447fac; background: linear-gradient(var(--blue), var(--haze) 62%, var(--pool)); }
-#lake[data-light=dawn] { --blue: #485c83; --haze: #ffdbad; --rock: #595c75; --wood: #373f50; --snow: #debbb1; --pool: #344359; }
-#lake[data-light=dusk] { --blue: #4a529b; --haze: #f7b3a0; --rock: #6f5a82; --wood: #353452; --snow: #ffb4a2; --pool: #2c335c; }
-#lake[data-light=night] { --blue: #122248; --haze: #708bb4; --rock: #2b4062; --wood: #112337; --snow: #92abc8; --pool: #142641; }
-#lake[data-season=autumn] { --wood: color-mix(in srgb, var(--rock) 40%, #90491d); }
-#lake[data-season=winter] { --wood: color-mix(in srgb, var(--rock) 70%, var(--snow)); }
-#lake svg { width: 100%; height: 100%; }
-[data-theme=lake] #head { --ink: #fff; --dot: #f3d9a4; --shade: rgb(11 30 60 / 0.75); --halo: 0 0 0.125rem rgb(8 14 30 / 0.6), 0 0 0.5rem rgb(8 14 30 / 0.55), 0 0 1.25rem rgb(8 14 30 / 0.3); }
-[data-theme=lake] #head.bright { --ink: #00060d; --dot: #0a4132; --shade: rgb(240 248 252 / 0.74); --halo: 0 0 0.25rem rgb(214 234 250 / 0.55), 0 0 0.75rem rgb(214 234 250 / 0.45); }
-[data-theme=lake] #head .wrap { color: var(--ink); --text: var(--ink); --deep: var(--ink); --muted: var(--ink); --pass: var(--dot); text-shadow: var(--halo); }
-/* Keep the requirements and elapsed time left of the rising sun.
-   In a low window a long goal can reach it too. */
+/* The drawn lake has the colours that the living one takes at the same hour, so that the one gives way to the other calmly: by day and in winter those a painter
+   would choose for clear air, from the lit side and the shaded side of things, and else those measured in its pictures.
+   --blue is overhead, --middle halfway down, --haze at the ridges, --slope the meadows above the wood, --mere the water at the far shore, --pool the water below, --bank the headland,
+   --shade the side of the rock away from the sun, --air the air before its foot. */
+#lake {
+	--blue: #4696e6; --middle: #74b8f0; --haze: #bfe3f8; --rock: #c9bfb2; --slope: #a3c266; --wood: #4a8a4a; --snow: #ffffff; --mist: transparent; --mere: #1d5a45; --pool: #5fb0e8;
+	--firs: #2f6a3c; --bank: #aacb68; --wall: #8a6448; --roof: #e0b795; --pane: #2a3440; --gold: #e0952f; --frost: #f8fbff;
+	--shade: #8197b8; --air: #b9dcf5;
+	background: linear-gradient(var(--blue), var(--middle) 24%, var(--haze) 46%);
+}
+#lake[data-light=dawn] {
+	--blue: #687695; --middle: #a7a1a9; --haze: #e6d2b4; --rock: #44414c; --slope: #4a3d36; --wood: #3b3129; --snow: #8b7365; --mist: #dcb986; --mere: #c9a377; --pool: #a79788;
+	--firs: #2b241b; --bank: #2a241c; --wall: #33271f; --roof: #372b24; --gold: #4a3524; --frost: #b99a80;
+	--shade: transparent; --air: transparent;
+}
+#lake[data-light=dusk] {
+	--blue: #748ebe; --middle: #a499c0; --haze: #e8b5b4; --rock: #917074; --slope: #465044; --wood: #2a3934; --snow: #e1b0a4; --mere: #16181a; --pool: #576689;
+	--firs: #39452f; --bank: #53533b; --wall: #a96c4c; --roof: #a16d64; --gold: #8a5038; --frost: #f9e2dd;
+	--shade: transparent; --air: transparent;
+}
+#lake[data-light=blue] {
+	--blue: #1f43a7; --middle: #425cb6; --haze: #8c88c2; --rock: #1f2e5c; --slope: #1a3054; --wood: #112441; --snow: #4860a2; --mere: #0c1424; --pool: #1f3070;
+	--firs: #142843; --bank: #1a2941; --wall: #8a5542; --roof: #332e49; --gold: #1d223d; --frost: #7f97d4;
+	--shade: transparent; --air: transparent;
+}
+#lake[data-light=night] {
+	--blue: #2c4063; --middle: #4b6487; --haze: #7995b5; --rock: #283241; --slope: #1f2c2c; --wood: #0f181c; --snow: #6e85a1; --mere: #141d25; --pool: #455974;
+	--firs: #0c1313; --bank: #111412; --wall: #6e4227; --roof: #251915; --gold: #2b261e; --frost: #a1bedd;
+	--shade: transparent; --air: transparent;
+}
+/* What the season makes of them. */
+#lake { --cliff: var(--rock); --meadow: var(--slope); --forest: var(--wood); --grass: var(--bank); --stand: var(--firs); --cover: var(--roof); --cap: var(--snow); --thicket: var(--forest); }
+#lake[data-season=autumn] { --meadow: color-mix(in srgb, var(--slope) 50%, var(--gold)); --forest: color-mix(in srgb, var(--wood) 50%, var(--gold)); --grass: color-mix(in srgb, var(--bank) 50%, var(--gold)); --stand: color-mix(in srgb, var(--firs) 50%, var(--gold)); }
+#lake[data-season=winter] { --cover: var(--frost); --cap: var(--frost); }
+#lake[data-light=day] { --thicket: color-mix(in srgb, var(--forest) 74%, #0c3b47); }
+#lake[data-light=day][data-season=autumn] { --meadow: #e2cf74; --forest: #d99a3a; --thicket: #96873a; --grass: #d6c862; --stand: #c47a28; --mere: #5d6a34; }
+#lake[data-light=dusk][data-season=autumn] { --meadow: #6b5552; --forest: #7d4b3c; --thicket: #2f3c37; --grass: #66503c; --stand: #8a4f38; }
+#lake[data-light=day][data-season=winter] { --cliff: #eaf1fb; --shade: #8fabd6; --meadow: #f4f8fe; --forest: #5f8aa5; --grass: #f6f9fe; --stand: #35617a; --mere: #2f5a78; --pool: #6db4ea; }
+#lake[data-light=dawn][data-season=winter] { --cliff: #77747f; --shade: #45444f; --meadow: #a89f9f; --forest: #56535a; --thicket: #47444a; --grass: #b3a8a3; --stand: #2d2a2c; --cover: #8d8a94; --cap: #cabdb3; }
+#lake[data-light=dusk][data-season=winter] { --cliff: #dfb8c0; --shade: #9a8cb8; --meadow: #dccfe8; --forest: #72759c; --thicket: #595d84; --grass: #eadcef; --stand: #444869; --mere: #34364f; --pool: #6b719c; }
+#lake[data-light=blue][data-season=winter] { --cliff: #5b76c4; --shade: #2c4291; --meadow: #7f97dc; --forest: #2b418a; --thicket: #20326d; --grass: #8ca3e4; --stand: #182856; --cover: #a4b7ee; --cap: #a4b7ee; }
+#lake[data-light=night][data-season=winter] { --cliff: #7891a8; --shade: #33475a; --meadow: #92abc2; --forest: #30444f; --thicket: #23343e; --grass: #a3bcd2; --stand: #14212a; }
+/* The lamps burn when those of the living cabin do. */
+#lake.lamps { --pane: #fbe7c2; }
+#lake svg { position: absolute; width: 100%; height: 100%; }
+#lake .bank { fill: none; stroke: rgb(0 0 0 / 0.35); stroke-width: 3; }
+#lake .glints { fill: none; stroke: var(--haze); stroke-width: 1.5; stroke-linecap: round; opacity: 0.3; }
+/* A picture from the last visit stands in for the drawing. */
+#lake img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#lake:has(img) svg { display: none; }
+/* The lake has a frame of its own. The words stand below its shore. */
+[data-theme=lake] {
+	--lake: clamp(12rem, 50vh, 40rem);
+	/* A question for the reader takes its room from the lake, most of all on the smallest phone. */
+	&:has(#asks:not([hidden])) { --lake: clamp(7rem, min(44vh, 100vh - 16rem), 35rem); }
+	#head { min-height: 0; padding: 0; }
+	#sky { position: relative; height: var(--lake); }
+	#rise { height: 1.75rem; }
+	/* Where the living birds fly. */
+	#agents { --agent: #16283a; --reach: var(--flock-reach); right: var(--flock-right); top: var(--flock-top); bottom: auto; scale: 1.1; --climb: calc(-2.25rem * var(--flock-spread)); }
+	.agent { top: calc(var(--top) * var(--flock-spread)); }
+	:is(#lake[data-light=blue], #lake[data-light=night]) ~ #agents { --agent: #dbe6f4; }
+	#head .wrap { padding-block: 1.125rem 1rem; }
+	/* With .wide it outweighs the width that .wide has in the other themes. */
+	#head .wrap > :is(*, .wide) { max-width: none; }
+	/* The tools stand on the lake, not beside the words. */
+	#goal, #goal:empty + h1 { padding-right: 0; }
+	#motion, #themes summary { color: var(--text); background: color-mix(in srgb, var(--card) 80%, transparent); background-clip: content-box; padding: 0.1875rem; }
+	#motion:hover, #themes summary:hover, #themes[open] summary { background-color: var(--card); }
+	/* On its own ground the ring shows against every sky. */
+	#motion, #themes summary { outline-offset: -0.375rem; }
+	h1 { margin: 0.25rem 0 0; font-size: 2rem; }
+	#facts .call { margin: 0.625rem 0 0; }
+	@media (max-width: 40rem) {
+		--lake: 38svh;
+		&:has(#asks:not([hidden])) { --lake: 32svh; }
+		#head .wrap { display: flex; flex-direction: column; align-items: start; padding-block: 0.625rem 0.25rem; }
+		#facts { display: contents; }
+		#next, #facts > span:not(.call) { order: 1; }
+		#goal { line-height: 1.4; }
+		h1 { margin-bottom: 0.375rem; font-size: 1.625rem; }
+		#facts .call { margin: 0.125rem 0 0.375rem; font-size: 0.875rem; line-height: 1.4; }
+	}
+	/* On a phone held sideways the question must show below the words. */
+	@media (max-width: 40rem) and (max-height: 26rem) {
+		#head .wrap { flex-flow: wrap; column-gap: 1.25rem; }
+		#goal, h1 { width: 100%; }
+	}
+	@media (min-width: 40.01rem) and (max-height: 26rem) {
+		&:has(#asks:not([hidden])) {
+			#head .wrap { padding-block: 0.625rem 0.25rem; }
+			h1 { font-size: 1.625rem; }
+		}
+	}
+	@media (min-width: 40.01rem) {
+		.ask { grid-template-columns: minmax(0, 1fr) min(20rem, 40%); }
+	}
+	@media (max-width: 23rem) {
+		#facts .met { column-gap: 0.375rem; }
+		#facts .met i { gap: 0.1875rem; }
+	}
+	@media (max-width: 23rem) and (max-height: 38rem) {
+		&:has(#asks:not([hidden])) { --lake: 25svh; }
+	}
+}
+/* Two columns: goal, headline and what to do on the left, the facts on the right. */
 @media (min-width: 40.01rem) {
-	[data-theme=lake] #head #facts:has(.met) { max-width: min(28rem, 50%); }
+	[data-theme=lake] {
+		#head .wrap { display: grid; grid: repeat(5, auto) 1fr auto / minmax(0, 1fr) fit-content(min(20rem, 50%)); grid-auto-flow: dense; column-gap: 1.5rem; }
+		#facts { display: contents; }
+		#goal { grid-area: 1 / 1; }
+		h1 { grid-area: 2 / 1 / 7; }
+		#goal:empty { display: none; }
+		#goal:empty + h1 { grid-area: 1 / 1 / 7; margin-top: 0; }
+		/* Beside a goal of two lines the facts begin at its second. */
+		#next, #facts > span { grid-column: 2; align-self: end; }
+		#facts > .call { grid-column: 1 / -1; justify-self: start; }
+	}
 }
-@media (min-width: 40.01rem) and (max-height: 51rem) {
-	[data-theme=lake] #head #goal, [data-theme=lake] #head #facts { max-width: 50%; }
-	[data-theme=lake] #goal { text-wrap: balance; }
-	[data-theme=lake] #head { padding-bottom: 10rem; }
-	#lake { --limit: 61%; }
-	#lake[data-light=day] { --veil: rgb(228 244 255 / 0.24); }
-}
-@media (max-width: 23rem) {
-	/* Only the first line of the goal shares its space with the tools. */
-	[data-theme=lake] #head .wrap { line-height: 1.4; }
-	[data-theme=lake] #headline { font-size: 1.5rem; }
-	[data-theme=lake] #goal { padding-right: 0; }
-	[data-theme=lake] #goal:not(:empty)::before { content: ''; float: right; width: 5.25rem; height: 1.4em; }
-}
-[data-theme=lake] #facts .call { text-shadow: none; }
-[data-theme=lake] #head #motion, [data-theme=lake] #head #themes summary { color: var(--ink); background: var(--shade); background-clip: content-box; padding: 0.1875rem; outline-color: var(--ink); }
-[data-theme=lake] #motion:hover, [data-theme=lake] #themes summary:hover, [data-theme=lake] #themes[open] summary { box-shadow: inset 0 0 0 2px var(--shade); }
 [data-theme=lake] #shore { --low: light-dark(#e4eaf6, #454664); --high: light-dark(#97bfd7, #192e45); }
 
 /* The choice of theme, and the pause. */
@@ -332,7 +409,6 @@ summary::-webkit-details-marker { display: none; }
 	#hour { appearance: auto; }
 	#weather [aria-pressed=true] { border: 1px solid; }
 	[data-theme=lake] #head #motion, [data-theme=lake] #head #themes summary { background: ButtonFace; }
-	[data-theme=lake] #head .wrap > * { background: Canvas; }
 }
 /* Fade the old picture over the live page. The menu takes the next click
    even while it grows or shrinks to fit the Lake controls. */
@@ -350,7 +426,7 @@ h1 { margin: 0.375rem 0 0.625rem; font-size: 2.25rem; line-height: 1.25; letter-
 #facts .strong { color: var(--text); }
 #facts .call { flex: none; max-width: 100%; margin: 0.25rem 100% 0.375rem 0; padding: 0.25rem 1rem; border-radius: 1.25rem; background: var(--alert); color: var(--bg); font-weight: 500; }
 #facts .met { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
-#facts .met i { display: flex; gap: 0.25rem; padding-block: 0.375rem; }
+#facts .met i { display: flex; flex-wrap: wrap; gap: 0.25rem; padding-block: 0.375rem; }
 #facts .met b { width: 0.5rem; height: 0.5rem; border: 1.5px solid var(--deep); border-radius: 50%; }
 #facts .met .on { background: var(--pass); border-color: var(--pass); }
 
@@ -431,11 +507,18 @@ summary.row:hover .name { text-decoration: underline; text-decoration-color: var
 .mark.before { border-start-start-radius: 0; border-end-start-radius: 0; }
 .mark.after { border-start-end-radius: 0; border-end-end-radius: 0; }
 .mark svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.mark i { position: absolute; inset-block: 0; left: 0; background: var(--role); }
-.mark .over { left: auto; right: 0; background: var(--late); }
-/* The front of a running bar brightens and dims, a sign of life that claims no progress. */
-.mark .live::after { content: ""; position: absolute; inset: 0 0 0 auto; width: min(100%, 2.5rem); background: linear-gradient(90deg, transparent, light-dark(rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.45))); animation: breathe 3.6s ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
+/* What runs shows a sign of life that claims no progress: a soft light goes along the elapsed part of its bar, from the start to Now, and rests.
+   As it sets out, the dot of the role sends out a ring. The light is weaker at the bar's edges and fades before Now, so the bar never looks shorter. A late run changes colour where it was due. */
+.mark .live { position: absolute; inset-block: 0; left: 0; overflow: hidden; container-type: inline-size; background: linear-gradient(90deg, var(--role) var(--due, 100%), var(--late) 0); }
+.mark .live::after { --wide: clamp(1.5rem, 75cqw, 4rem + 14cqw); content: ""; position: absolute; inset: 0 calc(var(--wide) / -2); background: radial-gradient(50% 100%, var(--shine), color-mix(in srgb, var(--shine) 78%, transparent) 25%, color-mix(in srgb, var(--shine) 38%, transparent) 50%, color-mix(in srgb, var(--shine) 10%, transparent) 75%, transparent) 0 / var(--wide) 100% no-repeat; opacity: 0; animation: pass 8s ease-in-out infinite; }
+/* The halo stays when all motion stops, so the left side still tells what runs. */
+.running .dot { position: relative; box-shadow: 0 0 0 0.1875rem color-mix(in srgb, var(--role) 28%, transparent); }
+.running .dot::after { content: ""; position: absolute; inset: -0.5rem; border: 2px solid light-dark(var(--role), color-mix(in srgb, var(--role) 75%, transparent)); border-radius: 50%; opacity: 0; animation: ring 8s ease-out infinite; }
+/* A role is one word that needs no clamp, which would cut its ring. */
+.name:has(.dot) { overflow: visible; }
+.silent .live::after, .silent .dot::after { display: none; }
+@keyframes pass { 14%, 34% { opacity: 1; } 58%, 100% { opacity: 0; } 62%, 100% { transform: translateX(calc(100% - var(--wide))); } }
+@keyframes ring { 0% { transform: scale(0.4); } 5% { opacity: 1; } 40%, 100% { transform: none; opacity: 0; } }
 #more { width: 100%; border: 0; background: none; text-align: left; }
 
 /* A run's details keep the columns of the row they belong to. */
@@ -479,7 +562,7 @@ summary:hover > .more, #more:hover > .more { text-decoration: underline; text-de
 @keyframes glint { 50% { transform: scaleX(0.62); opacity: 0.55; } }
 
 /* Every loop takes its phase from the clock, so the scene goes on where it was when the page reloads. */
-.cloud, .agent, .agent svg, .agent use, #sun::before, .mist, #swell path, .foam, #branch, #petals i, .glitter span, .live::after { animation-delay: calc((var(--clock) + var(--i, 0) + var(--turn, 0)) * -1s) !important; animation-play-state: var(--play) !important; }
+.cloud, .agent, .agent svg, .agent use, #sun::before, .mist, #swell path, .foam, #branch, #petals i, .glitter span, .live::after, .running .dot::after { animation-delay: calc((var(--clock) + var(--i, 0) + var(--turn, 0)) * -1s) !important; animation-play-state: var(--play) !important; }
 .still { --play: paused; transition: none; }
 
 @media (max-width: 64rem) {
@@ -529,7 +612,9 @@ summary:hover > .more, #more:hover > .more { text-decoration: underline; text-de
 }
 @media (forced-colors: active) {
 	.mark, .seg [aria-pressed=true], #themes > div { border: 1px solid; }
-	#facts .met .on, #ridge i { background: CanvasText; }
+	#facts .met .on, #ridge i, .mark .live, .running .dot { background: CanvasText; }
+	.running .dot { outline: 1px solid; outline-offset: 2px; }
+	.mark .live::after { --shine: color-mix(in srgb, Canvas 65%, transparent); forced-color-adjust: none; }
 }
 @media (prefers-reduced-motion: reduce) {
 	body { transition: none; }
@@ -541,7 +626,6 @@ summary:hover > .more, #more:hover > .more { text-decoration: underline; text-de
 	[data-theme=coast] .agent { translate: none; }
 	.foam { translate: 0 -4px; }
 	#petals i { translate: calc(var(--i) * -0.3rem) calc(var(--i) * 0.7rem); }
-	.live::after { opacity: 0.6; }
 }
 </style>
 <!--
@@ -571,26 +655,35 @@ repair it, and then write < inside a string as \u003c.
 			<div class="mist mountains"></div>
 			<div class="mist mountains"></div>
 		</div>
-		<div id="lake" class="lake"><svg viewBox="0 0 1200 672" preserveAspectRatio="none">
+		<div id="lake" class="lake"><svg>
 			<defs>
-				<linearGradient id="depth" gradientUnits="userSpaceOnUse" x1="0" y1="448" x2="0" y2="672"><stop stop-color="var(--haze)"/><stop offset="1" stop-color="var(--pool)"/></linearGradient>
-				<g id="peaks">
-					<path fill="var(--rock)" d="M0 174 61 144 91 166 109 202 186 271 259 332 330 294 355 268 370 281 423 248 452 282 502 294 556 332 620 298 668 257 703 279 720 272 745 295 808 206 821 193 847 145 878 128 925 88 957 114 975 102 1019 180 1042 173 1092 210 1127 183 1167 191 1200 163V448H0Z"/>
-					<path fill="var(--snow)" opacity=".85" d="M798 220 847 145 878 128 925 88 957 114 975 102 1005 155 975 121 968 150 945 126 926 109 916 140 903 126 860 171 871 148ZM330 294 355 268 370 281 423 248 452 282 465 291 420 266 391 291 392 280 370 293 353 280ZM642 282 668 257 700 278 666 269Z"/>
-					<path fill="var(--pool)" opacity=".55" d="M0 260 52 272 106 301 147 308 238 363 353 325 461 359 520 362 596 388 782 327 835 288 871 299 915 226 942 191 1014 276 1200 219V448H0Z"/>
-					<path fill="var(--wood)" d="M0 306 108 328 222 380 295 387 457 405 590 392 676 369 765 362 859 310 914 333 1010 365 1121 321 1200 292V448H0Z"/>
-				</g>
-				<g id="fir"><path d="M0 0-12 40H-7L-19 65H-12L-23 94H23L12 65H19L7 40H12Z"/></g>
-				<g id="islet" fill="color-mix(in srgb, var(--wood), #091829 48%)">
-					<use href="#fir" x="1042" y="382"/><use href="#fir" transform="translate(1072 408) scale(.75)"/><use href="#fir" x="1115" y="373"/><use href="#fir" transform="translate(1152 336) scale(1.45)"/><use href="#fir" x="1190" y="365"/>
-					<path d="M867 488 900 471 1029 454 1200 439V489Z"/>
-					<path fill="var(--rock)" d="M938 475V446L952 429H997L1006 448V475Z"/><path d="M931 447 951 424H996L1014 447Z"/><path fill="#ffe2a3" d="M947 451h10v12h-10zM979 451h13v12h-13z"/>
-				</g>
+				<linearGradient id="depth" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--mere)"/><stop offset="0.19" stop-color="var(--pool)"/></linearGradient>
+				<linearGradient id="air" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--air)" stop-opacity="0"/><stop offset="1" stop-color="var(--air)" stop-opacity="0.8"/></linearGradient>
+				<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--mist)" stop-opacity="0"/><stop offset="0.5" stop-color="var(--mist)"/><stop offset="1" stop-color="var(--mist)" stop-opacity="0"/></linearGradient>
 			</defs>
-			<use href="#peaks"/><path fill="url(#depth)" d="M0 448H1200V810H0Z"/>
-			<use href="#peaks" transform="translate(0 806.4) scale(1 -.8)" opacity=".58"/>
-			<use href="#islet"/><use href="#islet" transform="translate(0 978) scale(1 -1)" opacity=".5"/>
-			<path stroke="var(--haze)" stroke-linecap="round" stroke-width="3" opacity=".6" d="M634 469h139m-91 12h51m-151 30h40m49 0h61m-34 17h114m-158 45h44m243-52h68m-61 21h34M150 469h98m-10 27h140M107 555h161m226 55h94m302-32h76"/>
+			<rect fill="url(#depth)" width="100%" data-band="-20 -1000"/>
+			<use href="#peaks" data-about="-20"/>
+			<use href="#islet" data-about="-96"/>
+			<rect fill="url(#depth)" opacity="0.2" width="100%" data-band="-20 -1000"/>
+			<g id="peaks">
+				<path fill="var(--cliff)" data-line="M-2000 353 -1441 353 -1397 374 -1356 372 -1264 336 -1226 346 -1198 338 -1173 354 -1145 342 -1113 301 -1072 291 -1044 337 -1025 351 -988 316 -907 301 -888 314 -853 291 -825 286 -774 305 -752 285 -718 275 -690 251 -639 280 -611 267 -571 261 -539 277 -525 273 -469 201 -414 161 -387 129 -326 91 -294 110 -269 135 -250 158 -243 147 -230 142 -197 165 -191 156 -177 158 -164 171 -151 143 -118 132 -105 137 -79 131 -59 110 -33 104 -7 106 20 128 39 141 59 162 112 143 125 151 144 141 171 183 185 186 205 201 212 222 235 239 260 253 270 266 289 280 312 321 331 328 360 306 374 319 406 281 418 247 444 241 469 215 504 243 523 236 563 236 584 253 633 294 690 250 735 229 785 274 817 270 859 292 881 313 894 312 909 326 921 307 982 318 1009 325 1058 349 1090 328 1146 296 1187 307 1209 323 1271 333 1293 348 1340 349 1357 374 1410 370 1441 372 2000 372 2000 -20 -2000 -20Z"/>
+				<path class="fine" fill="var(--shade)" opacity="0.6" data-line="M171 183 185 186 205 201 212 222 235 239 260 253 270 266 289 280 312 321 331 328 320 286 338 240 314 196 334 148 306 104 322 70 130 70ZM360 306 374 319 366 284 384 246 368 214 354 250ZM504 243 523 236 563 236 584 253 633 294 620 256 640 220 614 182 634 140 606 100 620 70 440 70 478 160ZM690 250 735 229 785 274 772 240 790 204 766 166 784 130 760 100 660 100 676 180ZM817 270 859 292 881 313 894 312 909 326 898 286 914 244 890 204 906 160 840 150 850 220ZM1049 358 1090 328 1146 296 1187 307 1209 323 1271 333 1293 348 1280 300 1296 250 1180 230 1080 250ZM-326 91 -294 110 -269 135 -250 158 -243 147 -230 142 -197 165 -204 140 -188 118 -206 92 -194 66 -340 66ZM-191 156 -177 158 -164 171 -168 146 -156 122 -172 104 -184 130ZM-7 106 20 128 39 141 59 162 50 138 64 116 46 92 58 66 -30 66ZM-774 305 -752 285 -718 275 -690 251 -639 280 -654 244 -632 212 -664 176 -644 140 -690 130 -780 200ZM-611 267 -571 261 -539 277 -552 242 -530 206 -556 168 -536 120 -600 130 -588 200ZM-988 316 -907 301 -888 314 -902 272 -880 236 -910 200 -1010 210ZM-1264 336 -1226 346 -1198 338 -1173 354 -1190 312 -1166 270 -1196 236 -1300 250ZM-1441 353 -1397 374 -1412 326 -1390 286 -1441 270Z"/>
+				<path fill="var(--cap)" opacity="0.8" data-line="M280 283 300 300 312 321 331 328 360 306 374 319 387 303 406 281 398 262 384 284 370 268 352 290 342 262 326 300 312 274 300 288ZM-660 265 -639 280 -611 267 -600 250 -622 262 -634 244 -645 258ZM-572 262 -539 277 -525 273 -508 248 -524 255 -536 238 -548 256ZM600 266 633 294 652 279 676 260 650 266 638 246 624 270 612 254Z"/>
+				<rect class="fine" fill="url(#air)" width="100%" data-band="290 40"/>
+				<path fill="var(--meadow)" data-line="M-2000 255 -1441 255 -1396 271 -1351 287 -1306 291 -1261 266 -1216 223 -1171 198 -1126 199 -1081 209 -1036 215 -991 209 -946 196 -901 185 -856 179 -811 175 -766 172 -721 167 -676 163 -631 152 -586 137 -541 128 -496 118 -451 87 -406 54 -361 52 -316 72 -271 79 -226 80 -181 80 -136 78 -91 74 -46 68 -1 66 44 74 89 86 134 90 179 92 224 99 269 90 314 72 359 59 404 55 449 61 494 89 539 77 584 82 629 111 674 137 719 157 764 171 809 181 854 190 899 200 944 213 989 213 1034 206 1079 205 1124 231 1169 250 1214 228 1259 234 1304 257 1349 271 1394 265 1439 255 2000 255 2000 -20 -2000 -20Z"/>
+				<path fill="var(--forest)" data-line="M-2000 266 -1441 266 -1432 226 -1418 271 -1409 232 -1398 263 -1389 240 -1371 267 -1362 248 -1352 270 -1343 251 -1326 269 -1317 251 -1303 263 -1294 244 -1285 264 -1275 234 -1259 257 -1250 220 -1241 248 -1232 212 -1217 231 -1207 205 -1198 228 -1189 197 -1179 224 -1170 189 -1155 200 -1146 185 -1125 204 -1115 172 -1105 203 -1096 165 -1084 195 -1075 160 -1057 188 -1048 154 -1025 175 -1015 149 -998 163 -989 146 -974 174 -965 139 -942 161 -932 140 -923 170 -914 135 -893 169 -884 130 -871 151 -863 128 -853 145 -844 123 -835 150 -826 115 -815 141 -807 113 -788 130 -780 116 -771 133 -763 120 -749 140 -742 127 -727 159 -720 130 -709 160 -702 134 -690 148 -683 136 -676 154 -670 129 -663 150 -657 122 -648 138 -642 117 -629 125 -623 111 -614 125 -608 108 -599 121 -593 111 -583 122 -577 114 -568 137 -563 114 -555 135 -550 117 -538 131 -533 116 -522 125 -518 105 -511 108 -506 95 -497 100 -493 82 -485 88 -480 71 -469 68 -465 59 -456 57 -452 49 -446 52 -442 43 -432 46 -428 38 -423 48 -420 36 -414 44 -410 36 -402 46 -398 36 -393 44 -390 38 -383 52 -379 37 -376 48 -372 39 -364 50 -360 40 -352 51 -348 40 -341 55 -338 39 -329 51 -325 41 -320 56 -316 40 -308 53 -304 42 -297 54 -293 42 -286 54 -282 43 -276 50 -272 44 -264 54 -260 43 -250 51 -247 44 -240 50 -236 45 -229 57 -225 43 -221 52 -218 44 -210 54 -206 44 -198 57 -195 43 -185 55 -181 43 -173 53 -169 44 -164 54 -160 43 -154 54 -150 43 -143 56 -139 42 -135 50 -131 43 -125 54 -121 42 -117 51 -113 43 -109 51 -105 43 -101 56 -98 42 -89 54 -85 43 -81 56 -77 44 -72 59 -69 45 -63 62 -59 46 -50 59 -46 49 -42 62 -39 50 -32 62 -29 51 -22 63 -18 52 -9 66 -5 52 3 63 7 52 16 60 20 49 25 55 29 45 35 55 39 39 44 49 48 35 57 46 61 31 70 47 74 31 78 42 82 34 87 47 91 35 95 53 99 37 104 54 108 39 114 50 118 43 125 52 129 46 134 57 138 47 141 56 145 50 151 59 155 51 161 60 164 54 171 67 175 54 185 70 188 56 196 72 200 57 207 67 210 60 218 73 222 60 229 74 233 61 237 70 241 63 250 77 253 62 262 77 265 61 274 69 278 62 287 72 290 56 296 63 300 53 306 59 310 48 314 60 318 43 325 53 329 39 333 45 336 38 340 46 344 36 349 46 353 35 357 44 361 35 366 42 370 35 374 43 378 35 381 47 385 34 389 41 393 36 397 47 401 35 407 47 410 36 414 44 418 38 427 48 431 39 438 52 442 39 446 52 451 40 456 49 460 43 466 60 471 42 477 60 481 44 486 65 491 45 501 58 506 51 518 63 523 53 531 63 536 55 544 74 550 55 555 70 560 59 566 72 571 63 579 81 585 66 592 94 598 70 611 103 617 80 624 102 630 89 635 107 641 96 657 130 663 104 674 135 681 115 688 145 695 121 707 144 714 133 721 150 728 139 740 170 748 145 766 175 774 155 791 174 799 162 815 194 824 160 834 191 843 164 855 197 864 164 874 183 883 169 902 198 911 163 927 178 936 163 957 191 966 154 979 183 989 157 1000 184 1010 162 1030 196 1040 168 1063 214 1072 176 1094 212 1103 192 1124 217 1133 201 1154 224 1163 197 1183 211 1192 192 1204 203 1213 187 1230 201 1239 184 1253 201 1262 187 1271 208 1280 189 1289 214 1298 193 1311 220 1320 199 1332 235 1342 201 1361 230 1370 210 1393 241 1402 215 1418 239 1427 222 2000 222 2000 -60 1400 -46 1000 -36 650 -23 445 -20 -500 -20 -660 -28 -1000 -41 -1383 -50 -2000 -62Z"/>
+				<path class="fine" fill="var(--thicket)" data-line="M-2000 90 -1441 121 -1432 81 -1418 124 -1409 85 -1398 115 -1389 92 -1371 116 -1362 97 -1352 118 -1343 99 -1326 118 -1317 100 -1303 115 -1294 97 -1285 120 -1275 90 -1259 120 -1250 82 -1241 114 -1232 78 -1217 102 -1207 76 -1198 103 -1189 72 -1179 103 -1170 68 -1155 84 -1146 69 -1125 92 -1115 61 -1105 95 -1096 57 -1084 90 -1075 56 -1057 88 -1048 54 -1025 80 -1015 54 -998 72 -989 54 -974 83 -965 49 -942 71 -932 49 -923 80 -914 45 -893 79 -884 41 -871 64 -863 41 -853 61 -844 39 -835 68 -826 33 -815 61 -807 32 -788 50 -780 35 -771 50 -763 37 -749 53 -742 40 -727 68 -720 39 -709 67 -702 40 -690 55 -683 42 -676 62 -670 37 -663 61 -657 33 -648 52 -642 31 -629 43 -623 28 -614 44 -608 26 -599 38 -593 28 -583 37 -577 30 -568 51 -563 27 -555 47 -550 29 -538 43 -533 28 -522 44 -518 23 -511 33 -506 21 -497 32 -493 14 -485 27 -480 10 -469 17 -465 8 -456 15 -452 7 -446 15 -442 6 -432 14 -428 5 -423 16 -420 4 -414 13 -410 5 -402 15 -398 5 -393 12 -390 6 -383 20 -379 4 -376 15 -372 6 -364 16 -360 6 -352 17 -348 6 -341 21 -338 5 -329 17 -325 7 -320 21 -316 6 -308 18 -304 7 -297 19 -293 8 -286 19 -282 8 -276 15 -272 10 -264 20 -260 10 -250 18 -247 11 -240 17 -236 12 -229 24 -225 10 -221 19 -218 12 -210 22 -206 12 -198 25 -195 11 -185 23 -181 12 -173 21 -169 12 -164 23 -160 12 -154 23 -150 12 -143 25 -139 11 -135 19 -131 12 -125 23 -121 11 -117 20 -113 12 -109 20 -105 12 -101 24 -98 10 -89 21 -85 10 -81 22 -77 10 -72 23 -69 9 -63 24 -59 9 -50 20 -46 9 -42 21 -39 9 -32 19 -29 8 -22 18 -18 7 -9 19 -5 6 3 16 7 6 16 16 20 5 25 15 29 4 35 19 39 3 44 16 48 3 57 18 61 3 70 19 74 3 78 13 82 5 87 16 91 5 95 20 99 5 104 20 108 6 114 15 118 8 125 16 129 10 134 20 138 10 141 17 145 11 151 20 155 12 161 19 164 13 171 26 175 13 185 27 188 13 196 29 200 13 207 23 210 16 218 28 222 15 229 28 233 15 237 24 241 17 250 30 253 15 262 31 265 15 274 25 278 17 287 31 290 15 296 26 300 16 306 26 310 15 314 30 318 14 325 28 329 13 333 21 336 14 340 22 344 12 349 22 353 11 357 20 361 11 366 17 370 10 374 17 378 9 381 20 385 7 389 13 393 8 397 17 401 6 407 16 410 6 414 12 418 7 427 15 431 6 438 19 442 6 446 19 451 7 456 15 460 9 466 26 471 7 477 25 481 9 486 29 491 9 501 22 506 14 518 26 523 16 531 26 536 18 544 37 550 18 555 32 560 21 566 32 571 23 579 38 585 24 592 47 598 24 611 50 617 28 624 45 630 32 635 46 641 35 657 62 663 35 674 61 681 40 688 66 695 43 707 60 714 49 721 63 728 52 740 77 748 52 766 77 774 57 791 74 799 61 815 92 824 58 834 87 843 60 855 91 864 59 874 77 883 63 902 93 911 57 927 74 936 60 957 89 966 53 979 79 989 54 1000 77 1010 55 1030 86 1040 58 1063 101 1072 62 1094 93 1103 73 1124 94 1133 78 1154 103 1163 76 1183 93 1192 74 1204 88 1213 72 1230 87 1239 70 1253 86 1262 72 1271 92 1280 74 1289 98 1298 77 1311 103 1320 82 1332 117 1342 84 1361 111 1370 90 1393 118 1402 91 1418 112 1427 95 2000 100 2000 -60 1400 -46 1000 -36 650 -23 445 -20 -500 -20 -660 -28 -1000 -41 -1383 -50 -2000 -62Z"/>
+			</g>
+			<path class="bank" data-line="M-2000 -62 -1383 -50 -1000 -41 -660 -28 -500 -20 445 -20 650 -23 1000 -36 1400 -46 2000 -60"/>
+			<rect fill="url(#haze)" width="100%" data-band="70 -90"/>
+			<path class="glints" data-line="M-560 -52L-430 -52M-300 -61L-190 -61M-70 -54L60 -54M-160 -78L-20 -78M90 -84L240 -84M-420 -96L-250 -96M-80 -112L120 -112M180 -122L300 -122M-560 -128L-380 -128M-200 -150L20 -150"/>
+			<g id="islet">
+				<path fill="var(--stand)" data-line="M548 53 559 15 555 15 567 -14 561 -14 574 -39 522 -39 535 -14 529 -14 541 15 537 15ZM583 24 591 -3 588 -3 597 -23 592 -23 601 -40 565 -40 574 -23 569 -23 578 -3 575 -3ZM602 14 608 -9 606 -9 614 -26 610 -26 617 -41 587 -41 594 -26 590 -26 598 -9 596 -9ZM765 49 775 12 771 12 784 -15 777 -15 790 -39 740 -39 753 -15 746 -15 759 12 755 12ZM800 27 808 -1 805 -1 814 -22 809 -22 819 -40 781 -40 791 -22 786 -22 795 -1 792 -1ZM744 6 750 -14 747 -14 754 -28 751 -28 757 -41 731 -41 737 -28 734 -28 741 -14 738 -14ZM832 30 840 1 837 1 847 -21 842 -21 852 -40 812 -40 822 -21 817 -21 827 1 824 1ZM396 -7 403 -31 400 -31 408 -50 404 -50 412 -66 380 -66 388 -50 384 -50 392 -31 389 -31ZM381 -48 384 -59 383 -59 387 -68 385 -68 389 -75 373 -75 377 -68 375 -68 379 -59 378 -59ZM904 42 914 8 910 8 921 -18 915 -18 927 -40 881 -40 893 -18 887 -18 898 8 894 8ZM873 -6 878 -24 876 -24 882 -38 879 -38 885 -50 861 -50 867 -38 864 -38 870 -24 868 -24ZM968 9 974 -12 972 -12 979 -28 975 -28 982 -42 954 -42 961 -28 957 -28 964 -12 962 -12ZM1140 19 1147 -7 1144 -7 1153 -26 1149 -26 1157 -42 1123 -42 1131 -26 1127 -26 1136 -7 1133 -7ZM1210 33 1219 1 1216 1 1226 -22 1221 -22 1231 -43 1189 -43 1199 -22 1194 -22 1204 1 1201 1ZM1286 3 1292 -17 1290 -17 1296 -32 1293 -32 1300 -45 1272 -45 1279 -32 1276 -32 1282 -17 1280 -17ZM671 -43 671 -23 657 -17 654 1 660 21 673 37 685 26 691 3 688 -16 675 -23 675 -43ZM1097 -45 1097 -24 1083 -17 1079 2 1086 24 1100 41 1113 29 1120 5 1116 -16 1103 -24 1103 -45ZM1358 -46 1358 -28 1345 -22 1342 -5 1348 13 1360 28 1371 18 1377 -3 1374 -21 1362 -28 1362 -46Z"/>
+				<path fill="var(--grass)" data-line="M352 -86 369 -72 393 -64 450 -62 531 -45 620 -43 800 -43 1100 -45 1300 -49 2000 -54 2000 -94 1500 -95 1000 -96 600 -95 440 -94Z"/>
+				<path fill="var(--wall)" data-line="M444 -39 453 -20 469 -45 527 -45 527 -63 469 -65 443 -61Z"/>
+				<path fill="var(--cover)" data-line="M450 -15 494 -15 495 -4 508 -5 508 -15 519 -15 536 -45 467 -46 453 -21 443 -42 436 -42Z"/>
+				<path fill="var(--pane)" data-line="M476 -47 488 -47 488 -58 475 -58ZM509 -47 522 -47 521 -58 509 -58ZM452 -43 460 -43 460 -57 451 -56Z"/>
+			</g>
 		</svg></div>
 		<div id="agents"></div>
 		<div class="plane mid">
@@ -855,17 +948,74 @@ const THEMES = {
 	}
 }
 let menu, picker, calm, transition
-/* The flat and living views change ink at the same height of the sun. */
 const sunHeight = (hour) => 52 * Math.sin(Math.PI * (hour - 5.7) / 13)
-const TURN = 10.25
+/* Whether two views of the lake have nearly the same light: any two by day, any two at night, and between them the same height of the sun. */
+const alike = (a, b) => {
+	const [x, y] = [a, b].map(({ hour }) => sunHeight(hour)), kind = (v) => (v >= 22 ? 1 : v < -12 ? -1 : 0)
+	return a.season === b.season && kind(x) === kind(y) && (kind(x) !== 0 || (a.hour < 12 === b.hour < 12 && Math.abs(x - y) < 3))
+}
+const ALBUM = 6
+/* A few small pictures of the lake as it last looked, one for each kind of light and shape of window. The next visit opens with
+   the one that fits its hour, season and shape, until the living lake is there. Without one the drawn view does this. */
+const album = {
+	shown: null,
+	get open() { try { localStorage.getItem('progress lake'); return true } catch { return false } },
+	/* Another version of the page may paint another lake: only pictures by the very same source count. */
+	get version() { return album.stamp ??= chance(camera + lakeWorld) },
+	own() {
+		try { return list(JSON.parse(localStorage.getItem('progress lake pictures'))).filter((p) => p?.version === album.version) } catch { return [] }
+	},
+	/* The shape of the window rules the composition, so a picture serves only where it needs next to no cutting. */
+	fits: (p, { hour, season, w, h }) => alike(p, { hour, season }) && Math.abs(p.w * h / (p.h * w) - 1) < 0.03,
+	find(hour, season, w, h) {
+		return album.own().filter((p) => album.fits(p, { hour, season, w, h })).sort((a, b) => Math.abs(a.hour - hour) - Math.abs(b.hour - hour))[0]
+	},
+	show(node, hour, season) {
+		const found = album.find(hour, season, node.clientWidth, node.clientHeight), id = found && `${found.id} ${found.at}`
+		if (id === album.shown) return
+		album.shown = id
+		let src
+		try { src = found && localStorage.getItem(`progress lake picture ${found.id}`) } catch { /* as above */ }
+		node.querySelector('img')?.remove()
+		/* Where the host forbids pictures, the drawn view comes back. */
+		if (src) node.append(el('img', { src, alt: '', decoding: 'sync', onerror() { this.remove() } }))
+	},
+	async keep({ picture, hour, season, w, h }) {
+		const src = await new Promise((done) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => done(); r.readAsDataURL(picture) })
+		if (!src) return
+		const all = album.own().sort((a, b) => b.at - a.at)
+		const old = all.find((p) => album.fits(p, { hour, season, w, h })) || all[ALBUM - 1]
+		const id = old?.id ?? [...Array(ALBUM).keys()].find((i) => !all.some((p) => p.id === i))
+		try {
+			localStorage.setItem(`progress lake picture ${id}`, src)
+			localStorage.setItem('progress lake pictures', JSON.stringify([...all.filter((p) => p.id !== id).slice(0, ALBUM - 1), { id, hour, season, w, h, version: album.version, at: Date.now() }]))
+		} catch {
+			/* Full: the drawn view serves as well. An old label must not stay beside a new picture. */
+			try { localStorage.removeItem(`progress lake picture ${id}`) } catch { /* as above */ }
+		}
+	}
+}
+/* The lake is composed for its own frame, from a boat a little off the shore, so that the cabin stands close: h is half the height of the lens, yaw the
+   turn to the right, up the height of the middle above the horizon. A low frame takes a closer lens instead of more land to the sides, and the squarer
+   it is, the more it turns to the peak. The headland runs out on the right, the summit has a little air above it, and all the rest is left to the water. */
+const camera = (wide) => {
+	const h = Math.min(Math.max(0.295, 0.36 / wide), Math.max(1.045 / wide, 0.26), 1.4 / wide), turn = clamp((3.8 - wide) / 2.8, 0, 1)
+	return { h, yaw: 0.23 * turn * turn * (3 - 2 * turn), up: Math.max(0.1, 0.322 / h - 0.84) }
+}
+/* The free sky, in CSS pixels: left, right, top and bottom of the room above the pass, between the slope on the left and the peak. */
+const airspace = (width, height) => {
+	const { h, yaw, up } = camera(width / height), across = (az) => (width / 2) * (1 + Math.tan(az - yaw) / (h * width / height)), down = (rise) => (height / 2) * (1 + up - rise / h)
+	return [Math.max(across(-0.3), width * 0.08), across(0.1), height * 0.08, down(0.24)]
+}
 const SEASONS = { Summer: { uSnow: 47, uGold: 0, uFall: 0 }, Autumn: { uSnow: 40, uGold: 1, uFall: 0 }, Winter: { uSnow: -14, uGold: 0, uFall: 1 } }
 let lake
 /* A missing minute lets the reader's clock supply it. Keep the minute of the day, so even
    an hour skipped by a change of clocks can be chosen by hand. */
 let { minute, season } = history.state?.lake || {}
 function openLake(previous) {
-	const head = $('head'), flat = $('lake')
+	const flat = $('lake')
 	const seasons = Object.keys(SEASONS)
+	album.shown = null
 	function save() {
 		const lake = { minute, season }
 		remember({ lake })
@@ -879,12 +1029,44 @@ function openLake(previous) {
 	const panel = el('section', { id: 'weather', ariaLabel: 'Lake' }, el('span', { className: 'title' }, time, local), slider, choices)
 	for (const node of [slider, local, ...choices.children]) node.dataset.row = 'lake ' + (node.id || node.value)
 	menu.append(panel)
-	let scene, timer, hour
+	const shown = () => performance.getEntriesByType?.('paint').length || !self.PerformanceObserver?.supportedEntryTypes?.includes('paint')
+	let scene, timer, hour, fine = shown()
+	/* The drawn lake keeps its lines as the eye meets them straight ahead, in thousandths of the distance to the right and up.
+	   The camera of the living lake puts them in their places, so that in every window the one lies on the other.
+	   The page's first picture comes sooner without the fine parts. They follow at once. */
+	function sketch() {
+		const w = flat.clientWidth, h = flat.clientHeight, sky = $('sky').style
+		if (!w || !h) return
+		const parts = (kind) => flat.querySelectorAll(`[data-${kind}]${fine ? '' : ':not(.fine)'}`)
+		const lens = camera(w / h), pitch = Math.atan(lens.h * lens.up), [sin, cos, sine, cosine] = [Math.sin(lens.yaw), Math.cos(lens.yaw), Math.sin(pitch), Math.cos(pitch)]
+		const place = (x, y) => {
+			const ahead = x * sin + cos, far = ahead * cosine + y * sine
+			return [w / 2 + h / 2 * (x * cos - sin) / far / lens.h, h / 2 - h / 2 * (y * cosine - ahead * sine) / far / lens.h].map((v) => v.toFixed(1)).join(' ')
+		}
+		for (const path of parts('line')) path.setAttribute('d', path.dataset.line.replace(/(-?\d+) (-?\d+)/g, (_, x, y) => place(x / 1000, y / 1000)))
+		for (const band of parts('band')) {
+			const [top, foot] = band.dataset.band.split(' ').map((y) => +place(Math.tan(lens.yaw), y / 1000).split(' ')[1])
+			band.setAttribute('y', top)
+			band.setAttribute('height', foot - top)
+		}
+		for (const image of parts('about')) image.setAttribute('transform', `translate(0 ${2 * place(0, image.dataset.about / 1000).split(' ')[1]}) scale(1 -1)`)
+		const [left, right, top, bottom] = airspace(w, h), middle = (top + bottom) / 2
+		for (const [name, value] of Object.entries({ right: w - right, top: middle, reach: right - left })) sky.setProperty(`--flock-${name}`, `${value}px`)
+		/* The highest bird flies 54 pixels above the middle, or less where the frame would cut it. */
+		sky.setProperty('--flock-spread', Math.min(1, middle / 54))
+	}
+	const frame = new ResizeObserver(() => {
+		sketch()
+		if (!scene?.lit()) light()
+	})
+	frame.observe(flat)
 	function light() {
 		const high = sunHeight(hour)
-		flat.dataset.light = high >= TURN ? 'day' : high < -6 ? 'night' : hour < 12 ? 'dawn' : 'dusk'
+		/* As in the living lake, the night ends shortly before the glow of the dawn and begins well after that of the dusk. */
+		flat.dataset.light = high >= 10.25 ? 'day' : high < (hour < 12 ? -4 : -8) ? 'night' : hour < 12 ? 'dawn' : high < -3 ? 'blue' : 'dusk'
 		flat.dataset.season = season.toLowerCase()
-		head.classList.toggle('bright', high >= TURN)
+		flat.classList.toggle('lamps', high < 5)
+		album.show(flat, hour, season)
 	}
 	function daylight() {
 		clearTimeout(timer)
@@ -928,32 +1110,41 @@ function openLake(previous) {
 	addEventListener('storage', sync)
 	sync()
 	const view = () => ({ hour, season, birds: $('agents').childElementCount, paused: still !== undefined || calm.matches })
-	/* Without a fade, give the flat view a frame to paint first. */
-	let start
-	if (!transition) start = requestAnimationFrame(() => { start = requestAnimationFrame(() => enter(previous)) })
+	/* Without a fade, the still view comes first. The card's first work for the lake can hold up the display,
+	   so it waits until the page's first picture is on the screen, where the browser tells. */
+	let start, first
+	if (!transition) start = requestAnimationFrame(() => { start = requestAnimationFrame(() => {
+		if (shown()) return enter(previous)
+		first = new PerformanceObserver(() => { first.disconnect(); enter(previous) })
+		first.observe({ type: 'paint', buffered: true })
+	}) })
 	function enter(back) {
 		if (transition || scene) return
-		scene = lakeScene(head, view, light)
-		if (!scene) {
-			/* Leave the reader's choice intact. Even a file refresh skips Lake for this visit. */
+		if (!fine) {
+			fine = true
+			sketch()
+		}
+		scene = lakeScene(view, light, () => {
+			/* No WebGL 2. Leave the reader's choice intact. Even a file refresh skips Lake for this visit. */
 			const focused = menu.contains(document.activeElement)
 			delete THEMES.lake
 			menu.querySelector('[value=lake]').remove()
 			theme = back === 'lake' ? 'mountains' : back
 			dress()
 			if (focused) menu.querySelector('[aria-pressed=true]').focus()
-		}
+		})
 	}
 	return {
 		enter, sync, update() { scene?.update() },
 		stop() {
 			clearTimeout(timer)
 			cancelAnimationFrame(start)
+			first?.disconnect()
+			frame.disconnect()
 			document.removeEventListener('visibilitychange', resume)
 			removeEventListener('storage', sync)
 			scene?.stop()
 			panel.remove()
-			head.classList.remove('bright')
 		}
 	}
 }
@@ -1333,10 +1524,9 @@ function mark(m, t, width, mixed, style) {
 		const last = Math.min(win.b, Math.max(t, r.due || t))
 		const reach = (at) => (width > DOT && last > first ? 100 * clamp((at - first) / (last - first), 0, 1) : 100)
 		const live = el('i', { className: 'live' })
-		const late = isLate(r, t) && el('i', { className: 'over' })
-		live.style.width = `${reach(late ? r.due : t)}%`
-		if (late) late.style.width = `${100 - reach(r.due)}%`
-		node.append(live, late || '')
+		live.style.width = `${reach(t)}%`
+		if (isLate(r, t)) live.style.setProperty('--due', `${reach(r.due)}%`)
+		node.append(live)
 	} else for (const [sign, n] of tally(m.runs)) node.append(many ? el('b', {}, String(n)) : '', icon(sign))
 	return node
 }
@@ -1358,6 +1548,12 @@ function runList(id, runs, t, title) {
 	return el('div', { className: 'log' }, items.length ? el('ul', {}, ...items) : el('p', { className: 'small muted' }, 'No run in this period'), early.length && fold(`${id} early`, 'small', [el('span', { className: 'more' }, `${early.length} earlier`)], el('ul', {}, ...early)))
 }
 
+/* Lights a row in which something runs. Its place in the record, spread by the golden ratio over the 8 s of a pass, sets its turn: rows stay out of step, and none loses its turn when others come or go. */
+function light(row, runs, place) {
+	if (runs.some((r) => r.open)) row.firstChild.classList.add('running')
+	row.style.setProperty('--turn', ((place * 0.618) % 1) * 8)
+	return row
+}
 function workRow(w, t) {
 	const r = w.last
 	const running = w.open[0]
@@ -1373,12 +1569,12 @@ function workRow(w, t) {
 	const total = w.runs.reduce((sum, q) => sum + (q.open ? t : q.end) - q.start, 0)
 	const time = running && w.is !== 'failed' ? [`${spent(Math.max(0, t - running.start))} so far`] : [w.runs.length > 1 && el('span', { className: 'times' }, `${w.runs.length} runs, `), spent(total)]
 	const others = new Set(w.runs.map(key)).size - 1
-	return fold(`work ${w.name}`, 'row', [
+	return light(fold(`work ${w.name}`, 'row', [
 		el('span', {}, el('span', { className: 'name' }, w.name), signature(r, r.team, others ? ` +${others}` : '')),
 		track(w.runs, t),
 		el('span', { className: `state ${style}` }, el('span', {}, words), el('span', { className: 'time' }, ...time)),
 		w.is === 'failed' && r.note && el('span', { className: 'why small muted' }, firstSentence(r.note))
-	], runList(`work ${w.name}`, w.runs, t, w.runs.length > 1 && ((q) => signature(q, q.role || q.team))))
+	], runList(`work ${w.name}`, w.runs, t, w.runs.length > 1 && ((q) => signature(q, q.role || q.team)))), w.runs, work.indexOf(w))
 }
 function workRows(t) {
 	/* What runs, failed or waits for the reader is always listed; what is finished, only when it ran in the period. */
@@ -1403,16 +1599,17 @@ function workRows(t) {
 	return rows
 }
 function roleRows(t) {
+	const places = [...new Set([...all].sort((a, b) => a.start - b.start).map(key))]
 	const agents = [...new Set(all.map(key))].map((name) => [name, all.filter((r) => key(r) === name)])
 	return agents.sort(([, a], [, b]) => TEAMS.indexOf(a[0].team) - TEAMS.indexOf(b[0].team) || b.length - a.length).map(([name, runs]) => {
 		const here = runs.filter((r) => inside(r, t))
 		const time = here.reduce((sum, r) => sum + Math.max(0, Math.min(r.open ? t : r.end, win.b) - Math.max(r.start, win.a)), 0)
 		const [{ team, model }] = runs
-		return fold(`role ${name}`, 'row', [
+		return light(fold(`role ${name}`, 'row', [
 			el('span', { className: team }, el('span', { className: 'name' }, el('i', { className: 'dot' }), team), el('span', { className: 'who' }, model || 'Model not recorded')),
 			track(runs, t),
 			el('span', { className: 'state muted' }, el('span', {}, here.length ? count(here.length, 'run') : 'No run here'), here.length && el('span', { className: 'time' }, spent(time)))
-		], runList(`role ${name}`, here, t, (r) => el('span', { className: 'who' }, r.name)))
+		], runList(`role ${name}`, here, t, (r) => el('span', { className: 'who' }, r.name))), runs, places.indexOf(name))
 	})
 }
 function drawTimeline() {
@@ -1536,6 +1733,7 @@ function draw() {
 	drawWords(s, t)
 	drawScene(t, s.silent ? 0 : Math.min(9, s.open.length))
 	drawAway(Date.now())
+	$('rows').classList.toggle('silent', s.silent)
 	part('timeline', Math.floor(t / MIN), drawTimeline)
 }
 /* Local files cannot reliably fetch one another. Give the hidden copy a
@@ -1596,7 +1794,7 @@ function showRecord() {
 		hiddenRow = undefined
 	} catch (error) {
 		hiddenRow = held
-		document.querySelector('main').hidden = $('next').hidden = true
+		document.querySelector('main').hidden = $('asks').hidden = $('next').hidden = true
 		document.title = 'Progress'
 		$('headline').textContent = 'The progress record cannot be read'
 		$('facts').replaceChildren(el('span', { className: 'call' }, 'Ask the orchestrator to repair the record'), el('span', {}, 'The run may still be going'), el('span', { className: 'small' }, error.message))
@@ -1642,26 +1840,113 @@ if (reading) {
 	else setInterval(() => { if (!pressing()) draw() }, 15000)
 }
 
-/* Lake owns one canvas for as long as it is selected. The page supplies the light,
-   season, number of agents and whether to move. No graphics work precedes selection. */
-function lakeScene(head, settings, lightPage) {
-	const canvas = el('canvas', { id: 'world' })
-	const page = head.querySelector('.wrap'), small = Math.min(screen.width, screen.height) < 600
-	/* A new size waits for the card, so the canvas has its size before it has a context. */
-	const resolve = (w, h) => { const k = Math.min(devicePixelRatio, w < 700 ? 2 : 1.5, Math.max(1, Math.sqrt(1.9e6 / (w * h)))); return [Math.round(w * k), Math.round(h * k)] }
-	function stretch(w, h) {
-		const size = resolve(w, h)
-		if (canvas.width !== size[0] || canvas.height !== size[1]) [canvas.width, canvas.height] = size
-		return size
+/* Lake has two halves. lakeScene is the page's: it owns the canvas.
+   lakeWorld owns the graphics card and never touches the page, so its source also runs in a worker, where
+   nothing it does can hold up a scroll or a click. A host that refuses workers runs the same code on the page.
+   The one goes to the other as plain messages: how things stand and where the pointer is, and back: lit, dark, a picture. */
+function lakeScene(settings, lightPage, refuse) {
+	const small = Math.min(screen.width, screen.height) < 600
+	const events = new AbortController(), { signal } = events
+	let canvas, tell, worker, url, patience, gone = false, seen = true, known = '', w = 0, h = 0
+	/* What the world must know. The same again is not sent. */
+	function wake() {
+		if (!tell || !w) return
+		const now = { ...settings(), w, h, still, lag, ratio: devicePixelRatio, seen: seen && !document.hidden, keeps: album.open }
+		const text = JSON.stringify(now)
+		if (text === known) return
+		known = text
+		tell(now)
 	}
-	stretch(head.clientWidth, $('sky').clientHeight)
+	function update() {
+		if (canvas.clientWidth && canvas.clientHeight) { w = canvas.clientWidth; h = canvas.clientHeight }
+		wake()
+	}
+	const lit = () => canvas.classList.contains('lit')
+	function hear(said) {
+		if (gone) return
+		if (said.none) return worker ? serve() : refuse()
+		if (said.lit) canvas.classList.add('lit')
+		if (said.dark) { canvas.classList.remove('lit'); lightPage() }
+		if (said.picture) album.keep(said)
+	}
+	const fit = new ResizeObserver(update)
+	const visible = new IntersectionObserver(([e]) => { seen = e.isIntersecting; update() })
+	function mount() {
+		canvas?.remove()
+		canvas = el('canvas', { id: 'world' })
+		$('rise').before(canvas)
+		fit.disconnect(); visible.disconnect()
+		fit.observe(canvas); visible.observe(canvas)
+	}
+	/* The world in a worker. One that is refused never speaks, so only one that has spoken gets the canvas, which cannot come back. */
+	function hire() {
+		if (!window.Worker || !canvas.transferControlToOffscreen) return serve()
+		const source = `const PERIOD = ${PERIOD}, SEASONS = ${JSON.stringify(SEASONS)}, clamp = ${clamp}, sunHeight = ${sunHeight}, alike = ${alike}, camera = ${camera}, airspace = ${airspace}
+${lakeWorld}
+let tell
+onmessage = ({ data }) => { if (tell) tell(data); else tell = lakeWorld(data.paper, data.small, (said) => postMessage(said)) }
+postMessage('here')`
+		url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
+		try { worker = new Worker(url) } catch { return serve() }
+		worker.onerror = () => { if (worker) serve() }
+		patience = setTimeout(worker.onerror, 15000)
+		worker.onmessage = ({ data }) => {
+			if (data !== 'here') return hear(data)
+			clearTimeout(patience)
+			URL.revokeObjectURL(url)
+			const paper = canvas.transferControlToOffscreen()
+			worker.postMessage({ paper, small }, [paper])
+			tell = (words) => worker.postMessage(words)
+			update()
+		}
+	}
+	function dismiss() {
+		clearTimeout(patience)
+		URL.revokeObjectURL(url)
+		worker?.terminate()
+		worker = tell = null
+	}
+	/* The world on the page's own thread, where no worker comes or one fails. Here too only messages pass, so that no fault of the lake can reach the words. */
+	function serve() {
+		if (worker) { mount(); lightPage() }
+		dismiss()
+		known = ''
+		const world = lakeWorld(canvas, small, (said) => queueMicrotask(() => hear(said)))
+		tell = (words) => queueMicrotask(() => world(words))
+		update()
+	}
+	document.addEventListener('visibilitychange', wake, { signal })
+	calm.addEventListener('change', wake, { signal })
+	$('sky').addEventListener('pointermove', (e) => {
+		if (!lit() || settings().paused || e.buttons || e.pointerType !== 'mouse') return
+		tell({ aim: [(e.pageX / innerWidth) * 2 - 1, 1 - (e.pageY / h) * 2] })
+	}, { signal })
+	mount()
+	hire()
+	return {
+		wake, update, lit,
+		stop() {
+			gone = true
+			events.abort()
+			fit.disconnect()
+			visible.disconnect()
+			if (!worker) tell?.({ stop: true })
+			dismiss()
+			canvas.remove()
+		}
+	}
+}
+/* No graphics work precedes the choice of Lake. The page says how things stand; the first word starts the work. */
+function lakeWorld(canvas, small, say) {
+	let given
+	const phase = () => given.still ?? (Date.now() / 1000 - given.lag) % PERIOD
+	const resolve = (w, h) => { const k = Math.min(given.ratio, w < 700 ? 2 : 1.5, Math.max(1, Math.sqrt(1.9e6 / (w * h)))); return [Math.round(w * k), Math.round(h * k)] }
 	const gl = canvas.getContext('webgl2', { antialias: false, depth: false, alpha: false })
-	if (!gl) return null
-	if (!gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) {
-		gl.getExtension('WEBGL_lose_context')?.loseContext()
-		return null
+	if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('EXT_color_buffer_half_float')) {
+		gl?.getExtension('WEBGL_lose_context')?.loseContext()
+		say({ none: true })
+		return () => {}
 	}
-	$('rise').before(canvas)
 	/* BEGIN LAKE SHADERS */
 	/* Distances are in tens of metres. The land is stored in a sheet that is folded towards the horizon, so that near and far get the same detail on the screen. */
 	const HEAD = `#version 300 es
@@ -1687,7 +1972,7 @@ vec3 moonlight(vec3 w,vec3 n){return uMoonC*.5*max(dot(n,normalize(vec3(58.,150.
 /* How a surface of roughness r answers the light and the sky: v runs from the eye. Low over the ground other slopes stand before the sky. */
 vec3 shine(vec3 n,vec3 v,float r,float sun,float open){vec3 h=normalize(uL-v),m=reflect(v,n);float a=r*r*r*r,c=max(dot(n,h),0.),l=max(dot(n,uL),0.),k=max(dot(n,-v),.06),d=c*c*(a-1.)+1.;open*=smoothstep(.02,.45,m.y);m.y=abs(m.y);
 return uLC*min(a/(3.1416*d*d)*(.04+.96*pow(1.-max(dot(h,-v),0.),5.))*.25*l/mix(l*k+1e-3,1.,.25+r*.5),1.5)*sun+textureLod(uSky,vec2(atan(m.x,-m.z)/6.28318+.5,mix(sqrt(max(m.y,.25)),.85,uBand*smoothstep(.2,.5,r))),r*mix(6.,4.,uBand)).rgb*(.04+(1.-r)*.8*pow(1.-k,5.))*open;}
-vec3 far(vec3 c,vec3 w){vec3 v=w-uEye;float d=length(v);vec3 e=v/d,t=exp(-d*uHaze*vec3(.6,1.,1.75));return c*t+skyAt(normalize(vec3(e.x,max(e.y,.035+.3*max(uEve,uBand)),e.z)))*(1.-t);}
+vec3 far(vec3 c,vec3 w){vec3 v=w-uEye;float d=length(v);vec3 e=v/d,t=exp(-(d-uFair*min(d,270.))*uHaze*mix(vec3(.6,1.,1.75),vec3(.9,1.1,1.5),uFair));return c*t+skyAt(normalize(vec3(e.x,max(e.y,.035+.3*max(uEve,uBand)),e.z)))*(1.-t);}
 /* What the lit peaks throw back into the valley at evening: most at the bottom, and more on what stands up than on what lies. */
 vec3 bounce(float y,vec3 n){return uRose*(1.-smoothstep(12.,60.,y))*(1.5-.6*n.y);}
 /* Green leaves hold their own in the last red light; larches glow like copper in it. In the blue after it the green turns to deep blue-green, and the copper goes dull. */
@@ -1703,18 +1988,43 @@ return vec3(A+u.x*(B-A)+u.y*(C-A)+u.x*u.y*(A-B-C+D),a+u.x*(b-a)+u.y*(c-a)+u.x*u.
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float tn(vec2 p,float n){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 k=mod(vec4(i,i+1.),n);return mix(mix(hash(k.xy),hash(k.zy),f.x),mix(hash(k.xw),hash(k.zw),f.x),f.y);}`
 	const FULL = 'out vec2 vP;void main(){vP=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(vP,0.,1.);}'
-	/* In the 27000-tree set, seeds 102 places apart can line up along a contour.
-	   At depth D their steps are about 102.45/D in depth and -.00387 in x/(D+6).
-	   Stagger the roots where these cancel in x, both when sowing and when drawing. */
-	const ROOT = `vec2 root(vec2 p,float c){if(uSet.w==27000.){float d=6.-p.y,row=p.x+(.00387/102.45)*p.y*d*d;
-p+=vec2(3.*(abs(c-.5)-.25),1.6*(.5-c))*smoothstep(0.,14.,uSet.z*d-p.x)*(1.-smoothstep(4.,14.,abs(row)));}return p;}`
-	/* The first uSet.w numbers fill the middle, up to uSet.z to either side, the rest the sides in the same density. */
-	const GROWS = ROOT+`float grows(uint i,out float b,out float c,out vec4 g,out vec2 p){float a=float(i*3242174889u)/4294967296.;b=float(i*2447445414u)/4294967296.;c=fract(a*91.7+b*37.3);float j=float(i)-uSet.w,s=(a-.5)*2.,D=sqrt(mix(uSet.x*uSet.x,uSet.y*uSet.y,(j<0.?j+uSet.w+b:(j+b)*uSet.z/(uReach-uSet.z))/uSet.w));p=root(vec2((j<0.?s*uSet.z:sign(s)*mix(uSet.z,uReach,abs(s)))*(D+6.),-D),c);g=textureLod(uH,fold(p),0.);
-return step(c,g.a*1.15)*step(.18,g.r)*step(1.9,length((p-vec2(12.6,-35.2))*vec2(1.,.6)));}`
-	/* A number gives every tree its spot, and the land there decides whether and how tall it grows. aT holds the spot, the ground and a chance; every tree turns its front to the shore. */
-	const PLACE = ROOT+`layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 aT;uniform float uSize;
-void place(out vec3 w,out vec3 n){float c=aT.w,s=uSize*(.62+.75*fract(c*17.3))*(1.-.3*smoothstep(14.,30.,aT.z)),t=(fract(c*53.7)-.5)*1.2566;vec2 p=root(aT.xy,c),u=-normalize(p),v=vec2(cos(t),sin(t));u=vec2(u.x*v.x-u.y*v.y,u.x*v.y+u.y*v.x);
-vec3 q=aP*vec3(.85+.3*fract(c*5.1),1.,.85+.3*fract(c*5.1))*s;w=vec3(p.x+q.x*u.x-q.z*u.y,aT.z-.06+q.y,p.y+q.x*u.y+q.z*u.x);n=normalize(vec3(aN.x*u.x-aN.z*u.y,aN.y,aN.x*u.y+aN.z*u.x));}
+	/* Where trees are sown. The headland is planted by hand, like the crests: place, size and kind. */
+	const PLANTED = [
+		/* Behind the cabin, clear of its chimney, an old fir with its family, then a view through to the lake. */
+		[16.2, -39.5, 1.62, 0], [16.8, -38.7, 1.1, 0], [17.4, -38.9, 0.95, 0], [16.7, -37.1, 0.42, 0], [15.4, -37.6, 0.3, 0],
+		[17.7, -36.3, 1.05, 1], [17.1, -35.7, 0.42, 1],
+		/* Four grown together, and what they have sown. */
+		[21.9, -38.6, 1.5, 0], [22.3, -37.9, 1.12, 0], [20.6, -37.7, 0.78, 0], [24.8, -39.8, 1.25, 0], [19.4, -36.5, 0.34, 0], [21.3, -36.1, 0.5, 0],
+		[10.7, -37.3, 0.92, 0], [10.1, -36.5, 0.4, 0],
+		/* Down the near slope, or all would stand on one line. */
+		[22, -35.2, 0.66, 0], [21.7, -34.8, 0.3, 0], [18.9, -34.9, 0.24, 0], [25.2, -34.9, 0.44, 0], [28.3, -35.7, 0.3, 1],
+		/* Farther along, with room between them. */
+		[26.4, -39.2, 1.42, 0], [24.8, -37.9, 0.55, 0], [27.6, -38.5, 0.86, 0], [28.6, -36.7, 0.38, 0],
+		[31.1, -37.7, 0.66, 0], [29.9, -37.2, 1.25, 1], [30.6, -36.6, 0.7, 1],
+		/* Only a very wide window sees these. */
+		[32.6, -38.6, 1.05, 0], [34.6, -38.6, 1.3, 0], [36, -38, 0.8, 0], [33.9, -36.4, 0.4, 0], [38.5, -38.4, 1.15, 1],
+		[10.2, -35.1, 0.09, 2], [10.7, -34.8, 0.05, 2], [15.9, -34.3, 0.12, 2], [16.4, -34.3, 0.06, 2], [22.6, -34, 0.13, 2], [23.2, -33.9, 0.07, 2], [28.4, -34.6, 0.12, 2], [18.4, -35.9, 0.2, 0]]
+	/* A number gives every other tree its spot: the first uSet.w fill the middle, up to uSet.z to either side, the rest the sides in the same density. Chance moves it, and drift draws it to the middle of a stand. The land there decides whether it grows, and its place in the stand how tall: young at the edge, old here and there above the rest.
+	   Kinds: 0 a conifer, 1 a broadleaf by the water, 2 a stone and 3 a fallen trunk where the shore is open. Told are the way from the spot, the ground, and size and kind. */
+	const GROWS = `const vec4 PLANTED[]=vec4[](${PLANTED.map((v) => `vec4(${v})`)});
+uint mash(uint n){n=(n^61u)^(n>>16);n*=9u;n^=n>>4;n*=668265261u;return n^(n>>15);}
+vec4 told(uint i){if(uSet.y<49.){if(int(i)>=PLANTED.length())return vec4(0,-9,0,0);vec4 v=PLANTED[i];return vec4(0,textureLod(uH,fold(v.xy),0.).r,v.z+8.*v.w,0);}
+float a=float(i*3242174889u)/4294967296.,b=float(i*2447445414u)/4294967296.,j=float(i)-uSet.w,s=(a-.5)*2.,D=sqrt(mix(uSet.x*uSet.x,uSet.y*uSet.y,(j<0.?j+uSet.w+b:(j+b)*uSet.z/(uReach-uSet.z))/uSet.w));
+vec2 p=vec2((j<0.?s*uSet.z:sign(s)*mix(uSet.z,uReach,abs(s)))*(D+6.),-D);uint m=mash(i+7u);vec4 r=vec4(uvec4(m,m>>8,m>>16,m>>24)&255u)/255.;
+vec2 q=p+(r.xy-.5)*3.4;q+=nd(q*.12+3.).yz*2.6;vec4 g=textureLod(uH,fold(q),0.);
+/* Some seek the water, down the bank. */
+if(g.r>1.2&&g.r<2.1&&r.y<.6){vec2 e=q+vec2(0,1.+9.*r.y);vec4 f=textureLod(uH,fold(e),0.);if(f.r>.18&&f.r<1.6){q=e;g=f;}}
+float stand=nd(q*vec2(.09,.05)+5.).x,wet=1.-smoothstep(1.2,2.2,g.r),old=fract(r.x*7.7+r.w*3.1),size=mix(.5,1.,smoothstep(.2,.95,g.a))*clamp(1.+mix(2.,3.4,wet)*stand,.4,1.8)*(.72+.5*r.w)*(old>.955?1.5:old<.16?.5:1.),kind=0.;
+bool tree=r.z<g.a*1.15&&g.r>.18;
+if(tree&&r.w<wet*.7*smoothstep(.02,.16,nd(q*.055+9.).x))kind=1.;
+if(!tree&&g.a<.4&&abs(g.r-.18)<.3&&r.w<.36){kind=r.w<.3?2.:3.;size=r.w<.3?.1+.32*r.y*r.y:.8+.7*r.y;tree=true;}
+return tree?vec4(q-p,g.r,clamp(size,.08,1.95)+8.*kind).xzwy:vec4(0,-9,0,0);}`
+	/* aT holds the spot, the ground, and in one number the kind, the size and a chance. No two trees have the same outline: each is broad or slender, has its own long and short boughs, and leans a little. */
+	const PLACE = `layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;layout(location=2)in vec4 aT;uniform float uSize;
+float kind(){return floor(aT.w/512.);}
+void place(out vec3 w,out vec3 n){float c=fract(aT.w),k=kind(),s=uSize*(floor(aT.w)-k*512.)/64.*(1.-.3*smoothstep(14.,30.,aT.z)),t=(fract(c*53.7)-.5)*(uSet.y<49.&&k<2.?6.2832:1.2566);vec2 u=-normalize(aT.xy),v=vec2(cos(t),sin(t));u=vec2(u.x*v.x-u.y*v.y,u.x*v.y+u.y*v.x);
+float e=(fract(c*5.1)-.5)*.62,f=fract(c*31.3);vec3 q=aP;if(k<2.)q.xz*=(uSet.y<49.?.88+e*.8:1.+e)*(1.+(.3-.1*k)*sin(aP.y*(8.+7.*f)+c*91.+q.xz*5.));q*=s;w=vec3(aT.x+q.x*u.x-q.z*u.y,aT.z-.06+q.y,aT.y+q.x*u.y+q.z*u.x);if(k<2.)w.xz+=(fract(c*vec2(71.3,43.9))-.5)*.26*q.y*(.35+aP.y);
+n=normalize(vec3(aN.x*u.x-aN.z*u.y,aN.y,aN.x*u.y+aN.z*u.x));}
 `
 	const HOME = 'layout(location=0)in vec3 aP;layout(location=1)in vec4 aN;'
 	const MARK = 'flat in uint vI;out vec4 o;void main(){o=vec4(uvec4(vI,vI>>8,vI>>16,255u)&255u)/255.;}'
@@ -1743,7 +2053,7 @@ vec3 q=aP*vec3(.85+.3*fract(c*5.1),1.,.85+.3*fract(c*5.1))*s;w=vec3(p.x+q.x*u.x-
 		[[131, -153, 49], [116, -141, 22]]], CORNERS = CRESTS.flat()
 	const TREE_LIMIT = 51, FEATHER = 8
 	const SOURCES = {
-		trees: [FULL, GROWS + `out vec4 o;void main(){float b,c;vec4 g;vec2 p;float a=grows((uint(gl_FragCoord.y)&255u)*256u+uint(gl_FragCoord.x),b,c,g,p);o=vec4(a,g.r,c,1.);}`],
+		trees: [FULL, NOISE + GROWS + `out vec4 o;void main(){o=told((uint(gl_FragCoord.y)&255u)*256u+uint(gl_FragCoord.x));}`],
 		tile: [FULL, NOISE + 'in vec2 vP;out vec4 o;void main(){vec2 u=vP*.5+.5,p=u*16.,q=u*8.;float n=tn(p,16.)*.7+tn(p*2.+.5,32.)*.3,e=.3;vec2 x=vec2(e,0);float a=tn(p+x,16.)*.7+tn((p+x)*2.+.5,32.)*.3,b=tn(p+x.yx,16.)*.7+tn((p+x.yx)*2.+.5,32.)*.3;o=vec4(n-a+.5,n-b+.5,n,tn(q,8.)*.5+tn(q*2.+3.,16.)*.26+tn(q*4.+1.,32.)*.14+tn(q*8.,64.)*.07+tn(q*16.,128.)*.03);}'],
 		/* A band of waves from many directions. Whole numbers of periods make the slopes and heights join at the edges. */
 		waves: [FULL, `in vec2 vP;out vec4 o;void main(){vec3 v=vec3(0);for(int i=0;i<32;i++){float j=float(i),a=j*2.4;vec2 k=round(vec2(cos(a),sin(a))*(7.+12.*fract(j*.4142)));float t=3.14159265*dot(k,vP)+j*17.9;v+=vec3(normalize(k)*cos(t),sin(t));}
@@ -1789,7 +2099,8 @@ a=.55;f=1.;vec2 dir=n.zy*vec2(1,-1)*1.1;for(int i=0;i<3;i++){g+=gully(r*f*1.9+3.
 float rough=mix(.62,.2,smoothstep(170.,240.,D)),k=smoothstep(0.,30.,m),h=mix(-4.,1.6,smoothstep(104.,140.,D+nd(p*.05).x*26.))+m*(1.+n.x*rough)+g.x*(1.2+m*.27*rough)*k+nd(p*.16).x*.5*smoothstep(40.,130.,D);
 if(D>110.){h=min(h,20.+(h-20.)*mix(.35,1.,smoothstep(190.,260.,D)));float F=mix(21.,33.,smoothstep(180.,260.,D))+n.x*14.;vec2 bend=vec2(nd(p*.021+3.).x,nd(p*.021+9.).x),both=crags(p+bend*9.+nd(p*.09).yz*.6,min(h,F+(h-F)/.55)-9.);float c=both.x,l=c+p.x*.3+p.y*.05+n.x*6.+bend.y*16.,k=(1.-both.y)*smoothstep(F,F+9.,c)*smoothstep(-.35,.2,bend.x);c+=layers(l,17.,.6*k,p.x+p.y)+layers(l+4.,7.3,.7*k,p.x-p.y);c=c<F?F+(c-F)*.55:c;/* At its foot lies what fell: fans that run out into the wood. */bed=max(both.y,smoothstep(F+2.,F-3.,c)*smoothstep(-.3,.1,n.z+nd(p*.06).x))*smoothstep(-.5,1.5,c-h);h=max(h,c);}
 if(D>48.&&h>-3.8)return vec2(h,bed);
-vec2 b=(p-vec2(21.,-37.))/vec2(18.5,4.3);float e=length(b)+nd(p*.17+3.).x*.42;return vec2(mix(.62,max(h,-4.+5.1*(1.-smoothstep(.35,1.55,e))+nd(p*.7).x*.12),smoothstep(1.3,3.4,length(p-vec2(12.6,-36.)))),bed);}
+/* The headland: a long back that runs out of the widest picture on the right. */
+vec2 b=(p-vec2(21.,-37.))/vec2(p.x>21.?34.:18.5,4.3);float e=length(b)+nd(p*.17+3.).x*.42;return vec2(mix(.62,max(h,-4.+5.1*(1.-smoothstep(.35,1.55,e))+nd(p*.7).x*.12),smoothstep(1.3,3.4,length(p-vec2(12.6,-36.)))),bed);}
 void main(){vec2 h=land(unfold(vP*.5+.5));o=vec4(floor(h.x),fract(h.x),h.y,1.);}`],
 		/* Its slope, and where the woods may grow. The height came in two parts, whole and rest, for the sake of its precision. */
 		height: [FULL, NOISE + `in vec2 vP;out vec4 o;uniform sampler2D uNext;
@@ -1815,21 +2126,23 @@ vec2 e=vec2(.0009,.0014)*(6.-p.y);vec4 v=(vec4(raw(p-vec2(e.x,0)),raw(p+vec2(e.x
 n=normalize(vec3(v.x<v.y?abs(v.x)>abs(v.y)?v.x:v.y:(v.x+v.y)*.5,1.,v.z<v.w?abs(v.z)>abs(v.w)?v.z:v.w:(v.z+v.w)*.5));}
 /* Far aside an edge crosses the rows of the sheet one by one, and the steeper side would change with each: a comb. The slope over a few rows does not. */
 if(wide>0.){float k=.008*(6.-p.y);n=normalize(mix(n,normalize(vec3(raw(p-vec2(k,0))-raw(p+vec2(k,0)),2.*k,raw(p-vec2(0,k))-raw(p+vec2(0,k)))),wide));}
-if(n.y>.65&&h>.12){float c=nd(p*.045+11.).x+nd(p*.13).x*.5,line=25.+c*15.;t=smoothstep(.12,.5,h)*(1.-smoothstep(line-5.,line+3.,h))*smoothstep(.65,.75,n.y)*max(smoothstep(-.42,-.05,c+.12),smoothstep(7.,3.5,h)*step(p.y,-90.));
+if(n.y>.65&&h>.12){float c=nd(p*.045+11.).x+nd(p*.13).x*.5,line=25.+c*15.;t=smoothstep(.12,.5,h)*(1.-smoothstep(line-5.,line+3.,h))*smoothstep(.65,.75,n.y)*max(max(smoothstep(-.3,.02,c+.15),smoothstep(7.,3.5,h)*step(p.y,-90.)*smoothstep(-.2,.0,nd(p*vec2(.07,.03)+4.).x)),.02);
+/* Two glades run back from the water along the line of sight, or the first row would close the view everywhere. */
+float v=p.x/(6.-p.y)+.09*nd(p*.06+2.).x,far=-p.y+nd(p*.11).x*24.;t*=1.-.93*max(smoothstep(.05,.015,abs(v+.15))*smoothstep(185.,160.,far),smoothstep(.034,.01,abs(v-.12))*smoothstep(165.,145.,far));
 /* No tree stands on an edge, where the net of the land cuts the corner. */
 if(t>0.){vec2 k=vec2(.005,-.005)*(6.-p.y);t*=smoothstep(.45,.25,abs(h-.25*(raw(p+k.xx)+raw(p+k.xy)+raw(p+k.yx)+raw(p+k.yy))));}}}
 if(h>23.)n=normalize(mix(n,face(p,h),smoothstep(23.,36.,h)*(1.-.54*wide)));
 /* Below zero the last number tells of loose ground: the bed of a couloir, or scree. */
 o=vec4(h,n.x,n.z,t*(1.-b)-b);}`],
-		/* For each part of the sheet: the highest ground in it, and how high a thing must stand there to be seen over the land in between, from the shore and in the lake. */
-		sight: [FULL, `in vec2 vP;out vec4 o;void main(){vec2 u=vP*.5+.5,p=unfold(u);float h=-9.,D=length(p),a=-99.,b=-99.;for(int i=0;i<16;i++)h=max(h,textureLod(uH,u+(vec2(i&3,i>>2)-1.5)/1024.,0.).r);
-for(float f=.985;f*D>8.;f*=.95){float g=textureLod(uH,fold(p*f),0.).r;a=max(a,2.6+(g-2.6)/f);if(g>.2&&f>.5)b=max(b,-2.+(g+2.)/f);}o=vec4(h,a,b,1.);}`],
+		/* For each part of the sheet: the highest ground in it, and how high a thing must stand there to be seen over the land in between, from the eye and in the lake. */
+		sight: [FULL, `uniform float uOut;in vec2 vP;out vec4 o;void main(){vec2 u=vP*.5+.5,p=unfold(u);vec2 e=vec2(0.,-uOut),r=p-e;float h=-9.,D=length(r),a=-99.,b=-99.;for(int i=0;i<16;i++)h=max(h,textureLod(uH,u+(vec2(i&3,i>>2)-1.5)/1024.,0.).r);
+for(float f=.985;f*D>8.;f*=.95){float g=textureLod(uH,fold(e+r*f),0.).r;a=max(a,2.6+(g-2.6)/f);if(g>.2&&f>.5)b=max(b,-2.+(g+2.)/f);}o=vec4(h,a,b,1.);}`],
 		/* How much sky each place sees. */
 		open: [FULL, `in vec2 vP;out vec4 o;void main(){vec2 u=vP*.5+.5,p=unfold(u);vec4 g=texture(uH,u);g.a=max(g.a,0.);if(g.r<-1.5){o=vec4(1.,g.a,0.,1.);return;}float d=6.-p.y,a=0.,grade=0.;for(int i=0;i<10;i++){float t=float(i)*.62832,m=0.;vec2 k=vec2(cos(t),sin(t));for(int j=1;j<6;j++){float r=d*.004*pow(2.1,float(j)),s=(textureLod(uH,fold(p+k*r),0.).r-g.r)/r;if(j==1)grade+=s*s;m=max(m,s);}a+=1.-m/sqrt(1.+m*m);}a=pow(a*.1,1.35);
 /* On the headland trees and cabin close the sky as well: their tops, seen from above. */
 vec2 c=(p-vec2(20.,-37.))/16.;if(max(abs(c.x),abs(c.y))<.95){float m=0.;for(int i=0;i<40;i++){float t=float(i)*2.4,r=.12+1.7*float(i)/40.,h=1.-16.*(textureLod(uTop,(c+vec2(cos(t),sin(t))*r/16.)*.5+.5,0.).r*2.-1.)-max(g.r,0.);m+=max(h,0.)/sqrt(h*h+r*r*2.);}a*=1.-.8*min(m/28.,1.);}o=vec4(a,g.a,inversesqrt(1.+grade*.2),1.);}`],
 		/* How high one must stand at each place to see the sun or the moon, and how far away the ridge in between is. As the sun sinks, the shadow of the land behind us climbs from the valley to the peaks. */
-		shade: [FULL, `uniform float uSunk;in vec2 vP;out vec4 o;void main(){vec2 p=unfold(vP*.5+.5);float d=6.-p.y,y=textureLod(uH,vP*.5+.5,0.).r,s=y-12.,far=0.,l=max(length(uL.xz),.05),k=max(uL.y,.02)/l;vec2 g=uL.xz/l,c=(p+uL.xz/max(uL.y,.3)*150.)*.0023;float t=d*.004+.15;for(int i=0;i<56;i++){vec2 q=p+g*t,f=fold(q);vec4 m=textureLod(uH,f,0.);float h=m.r+max(m.a,0.)*2.2*smoothstep(22.,34.,max(abs(q.x-20.),-q.y-34.))-t*k;if(6.-q.y<8.)break;if(h>s){s=h;far=t;}t+=max(t*.071,d*.004);if(t>620.||150.-t*k<s)break;}o=vec4(s,far,1.-.72*uFair*smoothstep(60.,130.,d)*smoothstep(.5,.62,textureLod(uTile,c+vec2(.74,.24),0.).a)-.72*uSunk*(1.-smoothstep(6.,38.,y)),1.);}`],
+		shade: [FULL, `uniform float uSunk;in vec2 vP;out vec4 o;void main(){vec2 p=unfold(vP*.5+.5);float d=6.-p.y,y=textureLod(uH,vP*.5+.5,0.).r,s=y-12.,far=0.,l=max(length(uL.xz),.05),k=max(uL.y,.02)/l;vec2 g=uL.xz/l,c=(p+uL.xz/max(uL.y,.3)*150.)*.0023;float t=d*.004+.15;for(int i=0;i<56;i++){vec2 q=p+g*t,f=fold(q);vec4 m=textureLod(uH,f,0.);float h=m.r+max(m.a,0.)*2.2*smoothstep(22.,34.,max(abs(q.x-20.),-q.y-34.))-t*k;if(6.-q.y<8.)break;if(h>s){s=h;far=t;}t+=max(t*.071,d*.004);if(t>620.||150.-t*k<s)break;}o=vec4(s,far,1.-.72*uFair*smoothstep(60.,130.,d)*smoothstep(.5,.62,textureLod(uTile,c+vec2(.74,.24),0.).a)-.76*uSunk*(1.-smoothstep(10.,52.,y)),1.);}`],
 		again: [FULL,'uniform sampler2D uNext;out vec4 o;void main(){o=texelFetch(uNext,ivec2(gl_FragCoord.xy),0);}'],
 		/* The trees and the ground as numbers: which of them reaches a pixel. Where only the depth counts, the number is lost. */
 		cast: [PLACE+`uniform float uFirst;flat out uint vI;void main(){vec3 w,n;place(w,n);vI=uint(uFirst)+uint(gl_InstanceID);gl_Position=uFrom*vec4(w,1.);}`,MARK],
@@ -1847,7 +2160,7 @@ float g=.78,hg=.0796*(1.-g*g)/pow(1.+g*g-2.*g*m,1.5),ray=.0597*(1.+m*m);return E
 void main(){vec2 u=vP*.5+.5;float a=(u.x-.5)*6.28318,y=clamp(u.y*u.y/.98,.0005,1.),c=sqrt(1.-y*y);vec3 d=vec3(sin(a)*c,y,-cos(a)*c);vec3 k=vec3(0);
 if(uPaint<1.)k=(from(d,uSun,uSunE)+from(d,uMoon,uMoonE)+vec3(.0006,.001,.0024)*uNight)*mix(vec3(1),mix(vec3(.78,.95,1.2),vec3(1.2,.92,1.12),exp(-y*2.6)),uDusk);
 /* By day and in the evening the sky is painted: the colour at the ridges, above them, overhead. */
-if(uPaint>0.)k=mix(k,mix(mix(uLow,uMid,smoothstep(.07,mix(.17,.27,uFair),y)),uOver,smoothstep(mix(.13,.2,uFair),mix(.33,.5,uFair),y))*(1.-.2*smoothstep(.5,1.,y))*(1.+.16*dot(d,uSun)*uFair),uPaint);
+if(uPaint>0.)k=mix(k,mix(mix(uLow,uMid,smoothstep(.07,mix(.17,.27,uFair),y)),uOver,smoothstep(mix(.11,.2,uFair),mix(.28,.5,uFair),y))*(1.-.2*smoothstep(.5,1.,y))*(1.+.16*dot(d,uSun)*uFair),uPaint);
 y=exp(-y*uThin)*(.16+pow(max(dot(normalize(d.xz),uGate),0.),3.));k=k*(1.-uBand*min(y*4.,1.))+uGlowC*y;o=vec4(k,1.);}`.replace('in vec2 vP;', 'in vec2 vP;uniform float uSky3,uNight,uDusk,uPaint,uThin;uniform vec2 uGate;uniform vec3 uSunE,uMoonE,uGlowC,uLow,uMid,uOver;')],
 		land: [CORNER+`centroid out vec3 vW;centroid out vec2 vQ;void main(){float r=floor(float(gl_VertexID)/uGrid.x);vQ=vec2(float(gl_VertexID)-r*uGrid.x,r)/(uGrid-1.);vec2 p=unfold(vQ);vW=vec3(p.x,corner(vQ,p),p.y);gl_Position=uVP*vec4(vW*vec3(1,uMirror,1),1.);}`,
 		`centroid in vec3 vW;centroid in vec2 vQ;out vec4 o;uniform sampler2D uStone;
@@ -1893,7 +2206,7 @@ if(k>0.){float f=fract(l/3.4),part=smoothstep(.45,.62,tile(vec2(l*2.,q.x),.017).
 if(rock<1.){float i=floor(l/3.4),x=q.x/2.1+sin(i*12.9)*9.,j=floor(x);vec2 z=fract(sin(vec2(j,j+1.)*91.7+i*7.3)*437.5);
 r+=(mix(z.x,z.y,smoothstep(1.-min(w,.9),1.,x-j))-.5)*k*(1.-rock)*vec2(.55,.4);}
 if(wide<1.)seam=mix(crack(q*vec2(1.,.22)+n1*3.,.024)*mix(1.,crack(q*vec2(1.,.4),.07),.6),seam,mix(rock*.42,1.,wide));
-if(fine>0.)seam*=mix(1.,crack(q*vec2(1.,.35)+5.,.13)*crack(vec2(l*1.4+3.,q.x*.3),.09),.75*fine);
+if(fine>0.)seam*=mix(1.,crack(q*vec2(1.,.35)+5.,.13)*crack(vec2(l*1.4+3.,q.x*.3),.09),.75*fine*(1.-.8*wide));
 rise=k*part*.4*smoothstep(.66,.8,f);joint=mix(1.,(1.-.6*part*smoothstep(0.,w*.4,f)*(1.-smoothstep(.05,.12+w*.5,f)))*seam,k);}}
 /* Behind an edge the sheet already tells of the far side. There the facet counts, for it is what one sees. */
 vec3 side=normalize(cross(dx,dy));side*=-sign(dot(side,vW-uEye));if(d>60.)g.gb=mix(side.xz,g.gb,max(smoothstep(-.2,.5,dot(side,vec3(g.g,up,g.b))),1.-dull)),up=sqrt(max(1.-dot(g.gb,g.gb),0.));
@@ -1901,10 +2214,10 @@ vec3 n=normalize(vec3(g.g+r.x,max(up+rise+.49*chip.z,.05),g.b+r.y));
 /* Warm and cool grey, some ochre, dark streaks where water runs, and light scree at the foot. */
 float streak=smoothstep(.56,.7,tile(q*vec2(1.,.09),.035).b)*(1.-smoothstep(.5,.75,up)),talus=max(loose,smoothstep(.7,.78,up)*(1.-smoothstep(.88,.95,up)));
 vec3 c=mix(vec3(.115,.112,.114),vec3(.2,.187,.168),smoothstep(.2,.8,bed*mix(.5,.2,fine)+n1*.5+.15*fine));c=mix(c,vec3(.24,.175,.11),.5*smoothstep(.52,.66,n3)*smoothstep(.45,.65,bed));c*=(1.-.45*streak)*(.35+.65*joint)*(.8+.4*n2);c=mix(c,vec3(.215,.2,.18)*(.75+.5*n2),talus);c*=mix(vec3(1),vec3(.93,.98,1.02),uFair);
-float grass=smoothstep(.62,.86,n.y+n1*.12-.06)*(1.-smoothstep(24.,40.,y+n1*22.-11.))*(1.-.9*loose);vec3 mead=mix(mix(vec3(.075,.1,.035),vec3(.14,.155,.055),n3),mix(vec3(.2,.13,.045),vec3(.27,.17,.05),n3),uGold);mead*=mix(vec3(1),mix(vec3(1.08,1.18,.72),vec3(1.5,1.3,.75),uGold),uFair);mead*=mix(vec3(1),vec3(.62,1.08,.8),uEve*uLate*(1.-uGold));c=mix(c*mix(.55,1.,dull),leaf(mead),grass);
+float grass=smoothstep(.62,.86,n.y+n1*.12-.06)*(1.-smoothstep(24.,40.,y+n1*22.-11.))*(1.-.9*loose);vec3 mead=mix(mix(vec3(.075,.1,.035),vec3(.14,.155,.055),n3),mix(vec3(.2,.13,.045),vec3(.27,.17,.05),n3),uGold);mead*=mix(vec3(1),mix(vec3(.95,1.12,.78),vec3(1.4,1.2,.75),uGold)*(.72+.56*n2),uFair);mead*=mix(vec3(1),vec3(.62,1.08,.8),uEve*uLate*(1.-uGold));c=mix(c*mix(.55,1.,dull),leaf(mead),grass);
 vec3 wood=mix(vec3(.022,.042,.022),mix(vec3(.04,.065,.03),vec3(.26,.14,.022),uGold*smoothstep(.42,.6,n1)),n2);c=mix(c,leaf(wood)*mix(vec3(1),mix(vec3(.6,.62,.8),vec3(1.6,2.1,.95),1.-winter),uFair),smoothstep(.1,.55,a.g)*.93);
 /* The far bank lies in the shade of its trees, bare or under snow: little light gets there, and little colour. */
-float foot=1.-.7*(1.-smoothstep(1.,4.5,y))*smoothstep(70.,100.,d),shore=1.-smoothstep(.1,.42,y+bank),wet=1.-smoothstep(.1,.26,rim+(n2-.5)*.12);c=mix(c*(1.+.74*sod),vec3(.062,.06,.052)*(.5+n2+grain),shore*.9)*(1.-.6*wet)*foot;
+float foot=1.-(.1+.42*smoothstep(.75,.3,n2)+.3*smoothstep(.1,.6,a.g)+.45*smoothstep(.5,.3,n1+n2*.3-.15)*smoothstep(.9,.3,y))*(1.-smoothstep(1.,4.5,y))*smoothstep(70.,100.,d),shore=1.-smoothstep(.1,.42,y+bank),wet=1.-smoothstep(.1,.26,rim+(n2-.5)*.12);c=mix(c*(1.+.74*sod),vec3(.062,.06,.052)*(.5+n2+grain),shore*.9)*(1.-.6*wet)*foot;
 /* Between two sides of a crest the normal passes through level. Snow also feels the slope around it, measured in the first ring of sky samples. */
 float line=y-uSnow+(n1-.5)*30.,lie=min(up,mix(abs(side.y)+.04,a.b+.075,rock)),hold=lie+rise*.12+.45*(.6-a.r)-.16*g.g+(n2-.5)*.12+chip.z*.28+.6*loose*smoothstep(0.,16.,line)+.45*grass*winter,s=smoothstep(-.09,.12,hold-mix(1.,.5,smoothstep(-20.,80.,line))+.03*winter)*smoothstep(-14.,-6.,line);
 s=mix(smoothstep(-5.,5.,y-uSnow-(n1-.5)*34.+(n2-.5)*6.)*smoothstep(.54,.72,n.y+(n2-.5)*.3+(n1-.5)*.16+bank*.52+.025*winter),s,dull)*(1.-.3*smoothstep(.2,.6,a.g));c=mix(c,mix(vec3(.8,.85,.92),vec3(.52,.575,.72),uFair)*mix(vec3(.2)*(.1+.8*n2),vec3(1.+sod*.39),(foot-.3)/.7),s);n=normalize(mix(n,vec3(g.g,up+.2,g.b),s*mix(.25,.7,dull)));
@@ -1913,14 +2226,17 @@ vec3 e=normalize(vW-uEye);n=normalize(n-e*max(dot(n,e)+.08,0.)*dull);
 vec3 receiver=vW+(vec3(g.g,up,g.b)+chip.xzy)*(.1+1.6*smoothstep(80.,260.,d))+vec3(0,2.2*a.g*smoothstep(120.,220.,d)+3.*wide+.4*rock,0);
 float l=max(dot(n,uL),0.)*lit(fold(receiver.xz),receiver.y,.001*d*rock)*near(vW+n*.05)*smoothstep(.3,1.,foot);
 /* The last sun reaches the heights through the most air, and paints them. */
-vec3 k=c*(uLC*mix(vec3(1),vec3(1.1,.76,.84),uEve*uLate*smoothstep(8.,34.,y))*(.318*l+.02*a.r)+(ambient(n)+bounce(y,n)*2.4*smoothstep(.4,4.,y)+moonlight(vW,normalize(n+vec3(0,.3,0))))*a.r);if(d<70.)k+=c*lamp(vW,n);float open=l/max(dot(n,uL),1e-3);if(uMirror>0.)k+=shine(n,e,mix(mix(mix(.55,.95,max(dull,max(grass,smoothstep(.1,.55,a.g)))),mix(.42,.85,dull),s),.36,wet*(1.-s)),open*(1.-.6*wet),a.r*(1.-.85*shore));k+=s*uLC*.03*open*pow(max(dot(e,uL),0.),4.);
+vec3 k=c*(uLC*mix(vec3(1),vec3(1.04,.85,.9),uEve*uLate*smoothstep(8.,34.,y))*(.318*l+.02*a.r)+(ambient(n)+bounce(y,n)*2.4*smoothstep(.4,4.,y)+moonlight(vW,normalize(n+vec3(0,.3,0))))*a.r);if(d<70.)k+=c*lamp(vW,n);float open=l/max(dot(n,uL),1e-3);if(uMirror>0.)k+=shine(n,e,mix(mix(mix(.55,.95,max(dull,max(grass,smoothstep(.1,.55,a.g)))),mix(.42,.85,dull),s),.36,wet*(1.-s)),open*(1.-.6*wet),a.r*(1.-.85*shore));k+=s*uLC*.03*open*pow(max(dot(e,uL),0.),4.);
 /* Snow in the blue hour is paler than the sky above it. */k=mix(vec3(dot(k,vec3(.3,.59,.11))),k,foot*(1.-.4*s*uBand));k=enc(far(k,vW));o=vec4(k*edge,edge);}`],
 		wood: [PLACE+`centroid out vec3 vC,vP;
-void main(){vec3 w,n;place(w,n);float c=aT.w;vP=vec3(aP.x+aP.z*.7+c,aP.y,step(-.5,aN.w));
-float m=textureLod(uTile,aT.xy*.021,0.).a,gold=uGold*smoothstep(.44,.54,m+(c-.5)*.34);vec3 k=mix(mix(vec3(.024,.05,.026),vec3(.05,.085,.034),fract(c*9.7)),mix(vec3(.5,.17,.015),vec3(.62,.36,.03),smoothstep(.1,.7,fract(c*9.7))),gold);k*=mix(vec3(1),mix(vec3(1.25,1.5,.8),vec3(2.5,2.5,1.),fract(c*23.1)*fract(c*23.1)),uFair*(1.-gold)*smoothstep(-14.,20.,uSnow))*mix(vec3(.5,.52,.72),vec3(1),smoothstep(-14.,20.,uSnow));k=mix(k,vec3(.06,.045,.035),step(aN.w,-.5));
-k=leaf(k);float frost=smoothstep(-4.,6.,aT.z-uSnow+4.)*smoothstep(.62,1.12,aN.w*.75+fract(c*3.3)*.4);k=mix(k,mix(vec3(.74,.81,.92),vec3(.53,.585,.74),uFair),frost*.9);
-float deep=mix(.3,1.,clamp(aN.w,0.,1.))*mix(.5,1.,clamp(aP.y,0.,1.));vec3 e=normalize(w-uEye);float sh=lit(w);if(uSet.y<99.)sh*=near(w+uL*.12);float l=max(dot(n,uL)*.75+.25,0.)*sh,rim=pow(max(dot(e,uL),0.),6.)*sh*clamp(aN.w,0.,1.);
-k=k*(uLC*.318*l*deep*1.25+(ambient(n)*.95+bounce(w.y,n)*mix(2.6,5.5,smoothstep(3.,16.,w.y))+moonlight(w,n))*deep+(uSet.y<99.?lamp(w,n):vec3(0)))+(k*.5+.012)*uLC*.35*rim;if(uMirror>0.&&uSet.y<99.)k+=shine(n,e,.5,sh*deep*.7,deep*.25);vC=enc(far(k,w));gl_Position=uVP*vec4(w*vec3(1,uMirror,1),1.);}`,
+void main(){vec3 w,n;place(w,n);float c=fract(aT.w),b=step(.5,kind());vP=vec3((aP.x+aP.z*.7)*(1.+2.*b)+c*9.,aP.y*(1.+2.*b),step(-.5,aN.w));
+float m=textureLod(uTile,aT.xy*.021,0.).a,gold=uGold*max(uSet.y<49.?step(.45,fract(c*7.3)):smoothstep(.44,.54,m+(c-.5)*.34),b),summer=smoothstep(-14.,20.,uSnow),tone=clamp((m-.5)*3.+.5+(fract(c*9.7)-.5)*.7,0.,1.);
+/* A stand leans to blue or to yellow, each tree a little its own way. */
+vec3 k=mix(mix(mix(vec3(.02,.047,.03),vec3(.05,.082,.03),tone),vec3(.048,.08,.028),b*.85),mix(vec3(.43,.14,.022),vec3(.5,.26,.045),clamp(tone*.75+.35*fract(c*13.1)-.1+.35*b,0.,1.)),gold);k=mix(k,vec3(.085,.07,.06),b*(1.-summer));k*=mix(vec3(1),mix(vec3(1.1,1.35,.95),vec3(1.65,1.85,1.),tone*(.55+.45*fract(c*23.1))),uFair*(1.-gold)*summer)*mix(vec3(.5,.52,.72),vec3(1),summer);
+k=mix(k,vec3[](vec3(.06,.045,.035),vec3(.19,.18,.16),vec3(.13,.122,.112),vec3(.11,.09,.07))[int(kind())],step(aN.w,-.5));
+k=leaf(k);float frost=smoothstep(-4.,6.,aT.z-uSnow+4.)*smoothstep(.55,1.08,aN.w*.75+fract(c*3.3)*.4);k=mix(k,mix(vec3(.74,.81,.92),vec3(.53,.585,.74),uFair),frost*.9);
+float deep=mix(.3,1.,clamp(aN.w,0.,1.))*mix(.5,1.,clamp(aP.y,0.,1.));vec3 e=normalize(w-uEye);float sh=lit(w+vec3(0,step(49.,uSet.y)*step(mod(aT.w,512.),36.),0));if(uSet.y<49.)sh*=near(w+uL*.12);if(kind()>1.)deep=mix(.35,.95,sh);float l=max(dot(n,uL)*.75+.25,0.)*sh,rim=pow(max(dot(e,uL),0.),6.)*sh*clamp(aN.w,0.,1.);
+k=k*(uLC*.318*l*deep*1.25+(ambient(n)*.95+bounce(w.y,n)*mix(2.6,5.5,smoothstep(3.,16.,w.y))+moonlight(w,n))*deep+(uSet.y<49.?lamp(w,n):vec3(0)))+(k*.5+.012)*uLC*.35*rim;if(uMirror>0.&&uSet.y<49.&&kind()<2.)k+=shine(n,e,.5,sh*deep*.7,deep*.25);vC=enc(far(k,w));gl_Position=uVP*vec4(w*vec3(1,uMirror,1),1.);}`,
 		/* Needles hang in tufts, bark runs upwards. */
 		'centroid in vec3 vC,vP;out vec4 o;void main(){float tuft=.5;if(uMirror>0.)tuft=texture(uTile,vP.xy*mix(vec2(9.,.8),vec2(4.6,3.6),vP.z)).b;o=vec4(vC*(.55+.9*tuft),1.);}'],
 		house: [HOME+`out vec3 vW,vP;out vec4 vN;void main(){vP=aP;vW=home(aP);vN=vec4(turn(aN.xyz),aN.w);gl_Position=uVP*vec4(vW*vec3(1,uMirror,1),1.);}`,
@@ -1982,59 +2298,28 @@ void main(){
 }`],
 		flake: [`uniform vec3 uF,uR,uU;uniform float uFall,uPx;out float vA;void main(){float i=float(gl_VertexID);vec3 s=fract(fract(sin(vec3(i*12.9898,i*78.233,i*37.719)+1.)*43758.5453)+vec3(uTime*.012+sin(uTime*.4+i)*.004,-uTime*(.05+.03*fract(i*.37)),0.));float z=mix(5.,34.,sqrt(s.z));vec3 w=uEye+normalize(uF)*z+uR*(s.x*2.4-1.2)*z+uU*(s.y*2.4-1.2)*z;gl_Position=uVP*vec4(w,1.);gl_PointSize=uPx*(.02/z);vA=min(1.,gl_PointSize)*uFall;gl_PointSize=max(gl_PointSize,1.);}`,
 		'in float vA;out vec4 o;void main(){float r=length(gl_PointCoord*2.-1.);o=vec4(1.)*vA*(1.-smoothstep(.2,1.,r))*.8;}'],
-		scene: ['uniform vec3 uF,uR,uU;out vec2 vP;out vec3 vD;flat out vec3 vUp,vTop;void main(){vUp=ambient(vec3(0,1,0))/uShade;vTop=skyAt(vec3(0,1,0));vTop/=dot(vTop,vec3(.2126,.7152,.0722));vP=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;vD=uF+vP.x*uR+vP.y*uU;gl_Position=vec4(vP,0.,1.);}', `
-in vec2 vP;in vec3 vD;/* The light from overhead and its hue are the same in every pixel. */flat in vec3 vUp,vTop;out vec4 o;uniform sampler2D uLand,uMir,uAir,uDeep;uniform vec2 uPart,uTexel;uniform float uPix,uStars,uCover,uClear,uSheet,uPuff;uniform vec3 uHigh,uGlow,uF,uU;uniform vec4 uEnds;uniform vec2 uPage;uniform vec4 uTone;
+		scene: ['uniform vec3 uF,uR,uU;out vec2 vP;out vec3 vD;flat out vec3 vUp;void main(){vUp=ambient(vec3(0,1,0))/uShade;vP=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;vD=uF+vP.x*uR+vP.y*uU;gl_Position=vec4(vP,0.,1.);}', `
+in vec2 vP;in vec3 vD;/* The light from overhead is the same in every pixel. */flat in vec3 vUp;out vec4 o;uniform sampler2D uLand,uMir,uAir,uDeep;uniform vec2 uPart,uTexel;uniform float uPix,uStars,uCover,uSheet,uPuff;uniform vec3 uHigh,uGlow,uF,uU;
 uniform sampler2D uWaves;uniform float uLip;
-/* A graduated filter, as a photographer sets it before a bright sky: full to the end of the words, gone at the ridge line, and lighter beside them. p is in rem from the top left. */
-float filtered(vec2 p){float a=1.-smoothstep(uEnds.z,max((.5+.5*(uF.y-.12)/uU.y)*uPage.y,uEnds.z+3.),p.y);return uEnds.z>0.?a*(1.-.85*smoothstep(0.,24.,p.x-uEnds.x)):0.;}
 float cl(vec2 u){return textureLod(uTile,u,0.).a*.72+textureLod(uTile,u*3.1+.37,0.).a*.28;}
-/* Fair weather: a few small heaps, placed clear of the words. Each has its direction, the height of its flat base, half its width and its height. The sun lights the tops from the right, the base stays blue. */
+/* Fair weather: a few small heaps, each apart from the others. Each has its direction, the height of its flat base, half its width and its height. The sun lights the tops from the right, the base stays blue. */
 const vec4 HEAPS[8]=vec4[](vec4(.165,.205,.066,.05),vec4(.45,.262,.085,.062),vec4(-.02,.148,.05,.02),vec4(.075,.166,.03,.013),vec4(-.63,.225,.09,.06),vec4(.72,.2,.11,.066),vec4(-.3,.152,.04,.017),vec4(.3,.4,.05,.03));
 vec4 puffs(vec3 d){float x=atan(d.x,-d.z)+.05*sin(uTime*.00157);vec4 o=vec4(0);for(int i=0;i<8;i++){vec4 h=HEAPS[i];vec2 q=(vec2(x,d.y)-h.xy)/h.zw;if(abs(q.x)>1.25||q.y<-.5||q.y>1.5)continue;
 vec2 p=vec2(x,d.y*1.25)*.055/h.z+float(i)*.37;float n=textureLod(uTile,p*3.4+uTime*.00025,0.).a-.5,f=textureLod(uTile,p*12.,0.).a-.5,t=(1.-q.x*q.x)*(.62+n*1.5)+f*.5,w=smoothstep(0.,.34,t-q.y)*smoothstep(-.2,.12,q.y+n*.5+f*.35)*(1.-smoothstep(.8,1.2,abs(q.x)));
 float l=textureLod(uTile,p*3.4+vec2(.035,.05)+uTime*.00025,0.).a-.5,b=clamp(.36+q.y*.62+q.x*.16+(n-l)*2.2+f*.5,0.,1.);o=mix(o,vec4(vec3(b*.36),1.),w);}return o;}
-vec3 heaven(vec3 d,float sharp,float thin){vec3 c=skyAt(d);if(uFair==1.&&sharp==0.)return c;float m=dot(d,uSun),q=dot(d,uMoon);
+vec3 heaven(vec3 d,float sharp){vec3 c=skyAt(d);if(uFair==1.&&sharp==0.)return c;float m=dot(d,uSun),q=dot(d,uMoon);
 if(uStars>0.&&sharp>0.){vec3 g=d*190.,i=floor(g);float h=fract(sin(dot(i,vec3(127.1,311.7,74.7)))*43758.5453);vec3 f=fract(g)-.5-(vec3(fract(h*17.),fract(h*31.),fract(h*47.))-.5)*.6;float b=smoothstep(.93,1.,h);c+=uStars*1.5*b*b*(1.-smoothstep(0.,.16,length(f)))*(.75+.25*sin(uTime*(1.+h*3.)+h*90.))*mix(vec3(1.,.8,.6),vec3(.7,.85,1.),fract(h*71.))*.5*smoothstep(.02,.3,d.y);
 float w=dot(d,normalize(vec3(.55,.62,.42)));vec2 u=vec2(d.x+d.z*.4,d.y-d.z*.3);c+=uStars*exp(-w*w*16.)*vec3(.012,.013,.02)*smoothstep(.3,.85,cl(u*.32))*1.4*smoothstep(.05,.4,d.y);}
 float e=0.;
-if(uSheet>0.){vec2 u=d.xz/(d.y+.09)*.034+vec2(uTime*.00025+.875,0.),k=normalize(mix(uSun.xz,uMoon.xz,uStars))*.012;float mean=textureLod(uTile,u*vec2(.8,1.5),6.).a-.45,a=cl(u*vec2(.8,1.5))-mean+.36*exp(-d.y*4.)-.14;if(sharp>0.&&a>uCover-.16)a+=((textureLod(uTile,u*7.+.11,0.).a-.5)*.34+(textureLod(uTile,u*23.+.6,0.).a-.5)*.2)*(.35+.65*uEve);e=smoothstep(uCover,uCover+.26,a)*smoothstep(.015,.13,d.y)*(1.-thin*uClear)*uSheet;
+if(uSheet>0.){vec2 u=d.xz/(d.y+.09)*.034+vec2(uTime*.00025+.875,0.),k=normalize(mix(uSun.xz,uMoon.xz,uStars))*.012;float mean=textureLod(uTile,u*vec2(.8,1.5),6.).a-.45,a=cl(u*vec2(.8,1.5))-mean+.36*exp(-d.y*4.)-.14;if(sharp>0.&&a>uCover-.16)a+=((textureLod(uTile,u*7.+.11,0.).a-.5)*.34+(textureLod(uTile,u*23.+.6,0.).a-.5)*.2)*(.35+.65*uEve);e=smoothstep(uCover,uCover+.26,a)*smoothstep(.015,.13,d.y)*uSheet;
 if(e>0.){float b=(cl((u+k)*vec2(.8,1.5))-mean)*.5+a*.5,s=exp(-max(b-uCover,0.)*7.),r=max(mix(m,q,uStars),0.);c=mix(c,uHigh*mix(vec3(1),mix(vec3(.6,.72,1.05),mix(vec3(1.25,1.,.7),vec3(1.08,.95,.95),smoothstep(.12,.36,d.y)),s),uEve*uLate)*(.06+.27*s+.35*pow(r,10.)*s+.9*pow(r,90.)*s)+vUp*.75,e*.82*(1.-exp(-d.y*22.)));}}
-if(uPuff>0.&&sharp>0.&&d.y>.12&&d.y<.46){vec4 k=puffs(d);c=mix(c,uHigh*k.rgb+vUp*.5*(1.-k.r),k.a*uPuff*(1.-smoothstep(.6,.95,thin)));}
+if(uPuff>0.&&sharp>0.&&d.y>.12&&d.y<.46){vec4 k=puffs(d);c=mix(c,uHigh*k.rgb+vUp*.5*(1.-k.r),k.a*uPuff);}
 /* The reflected discs spread their light over the ripples within a pixel. */
 c+=uSunC*(uDisc*uDisc*uDisc*smoothstep(.9999-.0004*(1.-uDisc)-.00009*(1.-sharp),.99995,m)*mix(10.,16.,sharp)*(1.-e*.85)+pow(max(m,0.),1400.)*(.06+.64*uDisc)+pow(max(m,0.),420.)*.035*(1.-uDisc)+pow(max(m,0.),180.)*(.02+.04*uDisc))*(1.-uFair);
 if(uMoonC.b>0.){float disc=sharp>0.?smoothstep(.99991,.99997,q):.78*smoothstep(.99979,.99998,q);if(disc>0.){vec2 f=(d.xy-uMoon.xy)*90.;c+=vec3(.43,.43,.4)*(.62+.38*smoothstep(.36,.6,textureLod(uTile,f*.1+.2,0.).a))*disc*smoothstep(.01,.12,uMoonC.b)*(1.-e*.5);}c+=uMoonC*(pow(max(q,0.),2400.)*.16+pow(max(q,0.),160.)*.045);}return c;}
-/* How far the land lies beyond the words. The last few lines may stop short of the title. */
-float margin(vec2 p,float left){
-float bottom=p.y-uEnds.z,right=mix(uEnds.x,uEnds.y,smoothstep(-9.5,-6.5,bottom));
-return max(max(p.x-right,(left-p.x)*2.6),bottom*3.5);}
-
-vec3 page(vec3 c,vec3 d,vec2 p,float land){
-/* The sky and its reflection share a graduated filter. */
-float a=filtered(p);
-if(land>0.){
-/* In a short view the words cross the rock and forest. Count mixed pixels
-   on the skyline with the sky, those on the far shore with the bank.
-   The bank keeps its screen height even where the water reflects the sky. */
-if(uTone.w!=0.){
-bool bank=vD.y<0.&&d.y*70.<uEye.y;
-vec2 at=vec2(p.x,(.5-.5*vP.y)*uPage.y);
-float edge=margin(at,uEnds.w);
-if((land>=.998||bank)&&edge<16.){
-/* Open the shadows for dark ink. For white, soften the highlights,
-   keeping the cool blue of rock and snow in shade. */
-float y=dot(c,vec3(.2126,.7152,.0722));
-vec3 tone=uTone.w>0.?c+max(0.,.415-.645*y)*(1.+.85*(c-y)):c/(1.+vec3(1.36,1.21,.78)*y);
-return mix(c,tone,filtered(at)*(1.-smoothstep(0.,16.,edge)));}}
-/* In a full-height view the filter comes in under the first letters. */
-a*=1.-land*smoothstep(0.,16.,margin(p,uEnds.w+min(uEnds.w*.35,2.8)));}
-float o=1.-max(dot(d,uMoon)-step(uStars,0.),dot(d,uSun)-step(uDisc,0.));o=1.+o*560.;a*=1.-inversesqrt(o*o*o);if(a<=0.)return c;
-vec3 l=pow(c,vec3(2.2))+1e-4;float y=dot(l,vec3(.2126,.7152,.0722)),top=uTone.x*(1.+uTone.z*smoothstep(.5,.85,min(l.r,l.b)/max(l.r,l.b))),x=y*y/(top*top),k=y*mix(inversesqrt(sqrt(sqrt(1.+x*x*x*x))),pow(1.+2.*x,-.4),land),x4=k*k*k*k,b4=uTone.y*uTone.y*uTone.y*uTone.y;k=sqrt(sqrt(sqrt(x4*x4+b4*b4)));
-l=mix(vec3(y),l,k>y?1.-.9*land*(1.-y/k):1.+(.4+mix(mix(.8,.5,uBand),.15,land)*uEve)*(1.-k/y));/* Bright rock and snow have lost the colour of the last light to the film; dimmed, they show it again, the paler the more. */l*=mix(vec3(1),mix(vec3(1.12,.92,1.1),vec3(1.34,.77,1.2),smoothstep(.3,.75,l.g/max(l.r,l.b))),land*uEve*(1.-uBand)*clamp(2.*(1.-k/y),0.,1.));
-/* Dimmed gold would be brown, so the sky gives way to the blue overhead as far as it is dimmed: wholly in the morning, by a third in the evening. */
-l=mix(l,mix(vTop,vec3(1),.3*(1.-uEve))*y,(1.-mix(.7,1.,uBand)*uEve)*(1.-uStars)*(1.-land)*mix(.6*smoothstep(-.1,.6,(l.r-l.b)/y),1.,(1.-smoothstep(0.,1.6,uTone.z))*(1.-uFair))*(1.-smoothstep(.45,.9,y))*smoothstep(0.,.22,1.-k/y));return mix(c,pow(max(l*k/y,0.),vec3(.4545)),a);}
-void main(){vec2 s=vP*.5+.5,q=vec2(s.x,1.-s.y)*uPage;float land=0.;vec3 d=normalize(vD),c=vec3(0);
+void main(){vec2 s=vP*.5+.5;vec3 d=normalize(vD),c=vec3(0);
 /* The closest water is in front of both the first mist and the first land. */
-bool clear=d.y<=-.16;vec4 L=clear?vec4(0):textureLod(uLand,min(s*uPart,uPart-uTexel),0.);if(L.a<.998){if(d.y>-.0002)c=heaven(vec3(d.x,max(d.y,0.),d.z),1.,filtered(q))*uExp;else{
+bool clear=d.y<=-.16;vec4 L=clear?vec4(0):textureLod(uLand,min(s*uPart,uPart-uTexel),0.);if(L.a<.998){if(d.y>-.0002)c=heaven(vec3(d.x,max(d.y,0.),d.z),1.)*uExp;else{
 float t=-uEye.y/d.y;vec2 p=uEye.xz+d.xz*t;float lod=log2(max(t*uPix/sqrt(-d.y)*30.,1.)),wind=mix(.18,1.25,smoothstep(.42,.62,textureLod(uTile,p*vec2(.004,.011)+uTime*.0006,0.).a));
 /* The long swell carries the short waves, which catch even a light breath close to the eye. */
 float close=1.-smoothstep(8.,23.,t);
@@ -2046,9 +2331,9 @@ vec2 f=fold(p);float h=p.y>-25.?4.:max(-textureLod(uH,f,0.).r,0.),k=smoothstep(0
 vec2 mu=s+(g*vec2(.05,.16)+close*vec2(.028,.013)*tip)*k;mu.y=min(mu.y,.5-.5*(uF.y+uEye.y/80.)/uU.y-.007*k);
 /* Nearer waves spread the image over a wider patch. Keep that patch inside a reduced mirror. */
 vec4 M=textureLod(uMir,min(mu*uPart,uPart-uTexel*(uPart.x<1.?12.:0.)),.8+.95*close);
-vec2 slope=g*(1.-.34*close);vec3 n=normalize(vec3(slope.x*.16,1.,slope.y*.24)),r=reflect(d,n);/* What lies lower is behind the ridge. */r.y=max(r.y,max(.1,-d.y*.85))+.07*uEve;r=normalize(r);
+vec2 slope=g*(1.-.34*close);vec3 n=normalize(vec3(slope.x*.16,1.,slope.y*.24)),r=reflect(d,n);/* What lies lower is behind the ridge. */r.y=max(r.y,max(.1,-d.y*.85))+.15*uEve;r=normalize(r);
 float sun=lit(f,.15,0.),near=1.-smoothstep(55.,85.,t);vec3 body=mix(mix(vec3(.035,.075,.06),vec3(.09,.62,.56),uFair*near),vec3(.004,.018,.022),1.-exp(-h*.9))*(vUp*1.4+uLC*.05*sun);
-float F=.02+.98*pow(1.-max(dot(-d,n),0.),5.);F=mix(F,1.,.12)*mix(1.,.45,uFair*near*exp(-h*1.6));land=M.a;q.y=(1.+uF.y/uU.y)*uPage.y-q.y;vec3 mir=dec(M.rgb);mir=mix(mir,vec3(dot(mir,vec3(.3,.59,.11))),.22*uEve*M.a);if(M.a<.998)mir+=(1.-M.a)*heaven(r,0.,filtered(q))*uExp;c=mix(body*uExp,mir,F);
+float F=.02+.98*pow(1.-max(dot(-d,n),0.),5.);F=mix(F,1.,.12)*mix(1.,.45,uFair*near*exp(-h*1.6));vec3 mir=dec(M.rgb);mir=mix(mir,vec3(dot(mir,vec3(.3,.59,.11))),.4*uEve*(1.-uBand)*M.a+.22*uBand*M.a);if(M.a<.998)mir+=(1.-M.a)*heaven(r,0.)*uExp;c=mix(body*uExp,mir,F);
 float sp=pow(max(dot(reflect(d,normalize(vec3(g.x*.5,1.,g.y*.75))),uL),0.),260.)*sun;vec3 gl=uLC*uExp*(sp*.8+.02*pow(max(dot(r,uL),0.),40.));c+=gl/(1.+gl*.25);
 /* A cap glints as the swell tips it into the light. */
 if(uFair>0.&&t<46.&&d.x>0.)c+=uFair*uLC*uExp*.86*cap.b*sun*smoothstep(-.19,.21,dot(wave.xy+ripple,uL.xz)+wave.z*.48)*smoothstep(.2,1.1,wind)*smoothstep(.1,.58,d.x)*smoothstep(.4,2.,h)*(1.-smoothstep(15.,46.,t));
@@ -2072,23 +2357,20 @@ A+=texelFetch(uAir,clamp(ivec2(base)+k,ivec2(0),ivec2(size)-1),0)*w;ws+=w;qm=max
 A/=ws;A=mix(A,vec4(A.rgb*.2,mix(1.,A.a,.2)),smoothstep(1.15,1.6,z/max(qm,1e-5))*smoothstep(.006,.009,z));}
 c=c*A.a+A.rgb;}
 vec2 v=(vP-uGlow.xy)*vec2(uTexel.y/uTexel.x,1.);float w=dot(v,v);if(uLamp>0.&&w<.05)c+=vec3(1.,.42,.12)*uLamp*uExp*uGlow.z*(.006*exp(-w*1100.)+.0032*exp(-w*150.));
-c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=clamp(mix(vec3(gr),c,1.08),0.,1.);if(d.y>0.||L.a>0.||land<1.)c=mix(c,page(c,vec3(d.x,abs(d.y),d.z),q,L.a),max(1.-land,L.a));c+=(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)/255.;o=vec4(c,clamp((uLip-gl_FragCoord.y)*${1 / FEATHER},0.,1.));}`]
+c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=clamp(mix(vec3(gr),c,1.08),0.,1.);c+=(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)/255.;o=vec4(c,clamp((uLip-gl_FragCoord.y)*${1 / FEATHER},0.,1.));}`]
 	}
 	/* END LAKE SHADERS */
 	let P, side
 	/* Everything the card holds is made from here on, at the start and again after the browser has taken the context away. */
-	function compile() {
-		gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')
-		side = gl.getExtension('KHR_parallel_shader_compile')
-		P = {}
-		for (const k in SOURCES) {
+	function compile(names) {
+		for (const k of names) {
 			const p = gl.createProgram()
 			SOURCES[k].forEach((text, i) => { const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER); gl.shaderSource(s, HEAD + text); gl.compileShader(s); gl.attachShader(p, s) })
 			gl.linkProgram(p)
 			P[k] = { p }
 		}
 	}
-	const linked = () => !side || Object.keys(P).every((k) => gl.getProgramParameter(P[k].p, side.COMPLETION_STATUS_KHR))
+	const linked = (names) => !side || names.every((k) => gl.getProgramParameter(P[k].p, side.COMPLETION_STATUS_KHR))
 	function inspect(k) {
 		const { p } = P[k], at = P[k].at = []
 		if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(k + ': ' + gl.getProgramInfoLog(p) + gl.getAttachedShaders(p).map((s) => gl.getShaderInfoLog(s)).join(''))
@@ -2138,6 +2420,24 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		gl.bindVertexArray(empty)
 		gl.drawArrays(gl.TRIANGLES, 0, 3)
 	}
+	/* The same for the rows from y on, n of them, and the columns from a to b. */
+	function band(name, frame, w, h, values, y, n, a = 0, b = w) {
+		gl.enable(gl.SCISSOR_TEST)
+		gl.scissor(a, y, b - a, n)
+		sheet(name, frame, w, h, values)
+		gl.disable(gl.SCISSOR_TEST)
+	}
+	/* A whole sheet in bands that each keep the card for about PIECE ms, whatever card it is. The first band also builds the program, so it tells nothing about the speed. */
+	const pace = {}
+	async function bands(name, frame, w, h, values, a, b) {
+		for (let y = 0; y < h;) {
+			const known = pace[name], n = Math.min(h - y, Math.ceil((known ?? 1 / 48) * h))
+			band(name, frame, w, h, values, y, n, a, b)
+			y += n
+			const more = await breathe()
+			pace[name] = known ? clamp(n / h * clamp(more, 0.4, 2), 1 / 256, 1) : 1 / 48
+		}
+	}
 	const mips = (unit, near = gl.LINEAR_MIPMAP_LINEAR) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, near) }
 
 	/* Shapes: a detailed conifer for the near shore, a plain one for the slopes, and a cabin. */
@@ -2168,6 +2468,34 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 			}
 		}
 	}
+	/* A round lump, a little uneven. */
+	const lump = (tri, [x, y, z], [a, b, c], seed, w) => {
+		const g = 1.618, at = [[-1, g, 0], [1, g, 0], [-1, -g, 0], [1, -g, 0], [0, -1, g], [0, 1, g], [0, -1, -g], [0, 1, -g], [g, 0, -1], [g, 0, 1], [-g, 0, -1], [-g, 0, 1]].map((v, i) => v.map((n) => n / 1.9 * (0.74 + 0.52 * rand(seed * 13 + i))))
+		for (const f of ['0b5', '051', '017', '07a', '0ab', '159', '5b4', 'ba2', 'a76', '718', '394', '342', '326', '368', '389', '495', '24b', '62a', '867', '981']) {
+			const v = [...f].map((i) => at[parseInt(i, 16)])
+			tri(...v.map((p) => [x + p[0] * a, y + p[1] * b, z + p[2] * c]), ...v.map(w < 0 ? (p) => p : (p) => [x * 1.4 + p[0] * a, y - 0.5 + p[1] * b, z * 1.4 + p[2] * c]), ...v.map((p) => w < 0 ? w : clamp(0.42 + 0.5 * p[1] + 0.5 * (y - 0.45), 0.12, 1)))
+		}
+	}
+	const stick = (tri, from, to, r, q) => {
+		const d = to.map((v, i) => v - from[i]), l = Math.hypot(...d), side = Math.abs(d[1]) > l * 0.7 ? [1, 0, 0] : [0, 1, 0], a = cross(d, side).map((v) => v / l), b = cross(d, a).map((v) => v / l)
+		for (let i = 0; i < 5; i++) { const [m, n] = [i, i + 1].map((k) => a.map((v, j) => v * Math.cos(k * 1.2566) + b[j] * Math.sin(k * 1.2566))), at = (o, v, w) => o.map((x, j) => x + v[j] * w); tri(at(from, m, r), at(from, n, r), at(to, m, q), m, n, m, -1); tri(at(from, n, r), at(to, n, q), at(to, m, q), n, n, m, -1) }
+	}
+	/* A birch or an alder: clumps of leaves around a few boughs, open between them. */
+	const birch = (tri) => {
+		stick(tri, [0, 0, 0], [0.02, 0.6, 0], 0.028, 0.014)
+		for (let i = 0; i < 9; i++) {
+			const y = 0.32 + 0.54 * (i / 8), a = i * 2.4, r = 0.21 * Math.sqrt(Math.max(0, 1 - ((y - 0.54) / 0.42) ** 2)) * (0.5 + 0.6 * rand(i)), k = 0.1 + 0.05 * rand(i + 40), at = [Math.cos(a) * r, y, Math.sin(a) * r]
+			lump(tri, at, [k * 0.8, k * 0.7, k * 0.8], i, 1)
+			/* Each clump wears its leaves as loose flakes, so its edge is broken. */
+			for (let n = 0; n < 15; n++) {
+				const u = rand(i * 31 + n), v = n * 2.4, h = 1 - 1.8 * u, q = Math.sqrt(1 - h * h), out = [Math.cos(v) * q, h, Math.sin(v) * q], leaf = (m) => { const t = m * 2.0944 + n, f = 0.045 + 0.03 * rand(n * 7 + m + i); return at.map((c, j) => c + out[j] * k * 1.05 + f * [Math.cos(t), Math.sin(t) * 0.7, Math.sin(t + n)][j]) }
+				const w = clamp(0.6 + 0.35 * h + 0.5 * (y - 0.5), 0.2, 1), nor = [out[0] + at[0] * 2, out[1] + 0.3, out[2] + at[2] * 2]
+				tri(leaf(0), leaf(1), leaf(2), nor, nor, nor, w)
+			}
+		}
+	}
+	const boulder = (tri) => lump(tri, [0, 0.12, 0], [1.1, 0.62, 0.8], 5, -2)
+	const fallen = (tri) => { stick(tri, [-0.5, 0.06, 0], [0.5, 0.1, 0.05], 0.07, 0.03); stick(tri, [0.1, 0.08, 0], [0.24, 0.26, 0.04], 0.012, 0.004); stick(tri, [-0.12, 0.08, 0], [-0.05, 0.22, 0.09], 0.013, 0.005); stick(tri, [-0.5, 0, 0], [-0.55, 0.14, 0.02], 0.05, 0.02) }
 	/* A far spruce: a slim spire of uneven tiers, each a fan of boughs that hang. Its sides that face away are left out. */
 	const spruce = (tiers, boughs) => (tri) => {
 		for (let t = 0; t < tiers; t++) {
@@ -2211,16 +2539,14 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 	const film = (c) => { const f = (x) => x * (2.51 * x + 0.03) / (x * (2.43 * x + 0.59) + 0.14), m = Math.max(...c), k = f(m); return c.map((v) => f(v) + (v / m * k - f(v)) * (0.6 - 0.5 * k ** 3)) }
 	/* The light that the film turns into this colour. */
 	const tint = (c) => { const goal = [1, 3, 5].map((i) => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2); let v = goal; for (let n = 0; n < 30; n++) v = film(v).map((y, i) => v[i] * goal[i] / y); return v }
-	const SKY = [[-12, '#2a5088', '#17356c', '#0c1d49', '#1c3460'], [-7.5, '#62aad2', '#2a66b8', '#132f80', '#3f68b0'], [-4.2, '#9cc0dc', '#4a80cc', '#1d43a4', '#6484cc'], [-1.8, '#eca894', '#b878b0', '#4c56a6', '#e08aa0'], [1, '#f4b894', '#d086b0', '#646cb4', '#f2a49c'], [5, '#f6c49c', '#ce98c4', '#687ebe', '#f4b2b0'], [10, '#f6cca8', '#c8a2ce', '#5c82ce', '#f6c2b0'], [15, '#e6e0d8', '#8cb8e4', '#4884d0', '#f0e6d6'], [22, '#b4daf0', '#68a9df', '#3a80ca', '#f2eee6'], [55, '#9ccdee', '#599ddb', '#2f73c3', '#f2f0ea']].map(([up, ...c]) => [up, ...c.map(tint)])
+	const SKY = [[-12, '#2a5088', '#17356c', '#0c1d49', '#1c3460'], [-7.5, '#62aad2', '#2a66b8', '#132f80', '#3f68b0'], [-5.2, '#9cbcdc', '#4a7cca', '#1f45a4', '#6484cc'], [-3.4, '#c4b2c2', '#7f8ac4', '#3a59a6', '#8e8cbc'], [-1.8, '#e8b2a2', '#a98fb8', '#566aa4', '#c89cb0'], [1, '#f2c0a0', '#c99cb8', '#6d82b0', '#e6b0aa'], [5, '#f4cca6', '#c9a4c2', '#738db8', '#f0c0b2'], [10, '#f5d2b0', '#bfaccc', '#688ec4', '#f2ccba'], [15, '#e6e0d8', '#8cb8e4', '#4884d0', '#f0e6d6'], [22, '#b4daf0', '#68a9df', '#3a80ca', '#f2eee6'], [55, '#a0d0ef', '#579cdc', '#2a6dc0', '#f2f0ea']].map(([up, ...c]) => [up, ...c.map(tint)])
 	const between = (list, x) => { const i = clamp(list.filter(([a]) => a <= x).length, 1, list.length - 1), [a, ...p] = list[i - 1], [b, ...q] = list[i], k = clamp((x - a) / (b - a), 0, 1); return p.map((v, n) => v.map((w, m) => w + (q[n][m] - w) * k)) }
-	const shortView = () => leaf[1] < 42
 	function light(hour) {
-		const ground = shortView() ? 1 : 0
 		const high = sunHeight(hour), x = (hour + 6) % 24, dusk = hour > 12
 		/* The sun comes up in the pass, a little ahead of its light, swings aside to model the peaks and goes down behind us. The moon crosses the same pass. */
 		const az = (7.4 + 66 * step(6.4, 8.4, hour) + 4.2 * Math.max(0, hour - 6.3) + 18 * step(13, 18, hour)) * RAD, moon = ray((7.5 + x * 0.2) * RAD, (10.4 + 3 * Math.sin(Math.PI * clamp(x / 12, 0, 1))) * RAD)
-		const fair = step(9, 20, high), late = dusk ? step(-8, 0, high) * step(23, 7, high) : 0, eve = dusk ? step(-8, -4, high) * step(16, 7, high) : 0, blue = dusk ? step(0, -4, high) * step(-14, -9, high) : 0
-		const rise = dusk ? 0 : step(-1, 3, high) * step(15, 8, high), glow = eve * step(9, 0, high), sun = ray(az, (high + (dusk ? 0 : 9 * step(14, -4, high))) * RAD), sunC = through(high).map((v, i, [r]) => (v + glow * r * [0, 0.4, 0.56][i]) * SUN * (1 + fair * [0.92, 0.72, 0.46][i]) * (1 + eve * [1.7, 0.75, 0.9][i] + rise * [0.9, 0.6, 0.15][i])), dim = dusk ? step(-8, -17, high) : step(-3.5, -9, high), moonC = [0.62, 0.9, 1.36].map((v) => v * MOON * dim)
+		const fair = step(9, 20, high), late = dusk ? step(-8, 0, high) * step(23, 7, high) : 0, eve = dusk ? step(-8, -4, high) * step(16, 7, high) : 0, blue = dusk ? step(0, -5.2, high) * step(-14, -9, high) : 0
+		const rise = dusk ? 0 : step(-1, 3, high) * step(15, 8, high), glow = eve * step(9, 0, high), sun = ray(az, (high + (dusk ? 0 : 9 * step(14, -4, high))) * RAD), sunC = through(high).map((v, i, [r]) => (v + glow * r * [0, 0.4, 0.56][i]) * SUN * (1 + fair * [0.92, 0.72, 0.46][i]) * (1 + eve * [1.05, 0.62, 0.72][i] + rise * [0.9, 0.6, 0.15][i])), dim = dusk ? step(-8, -17, high) : step(-3.5, -9, high), moonC = [0.62, 0.9, 1.36].map((v) => v * MOON * dim)
 		const byDay = high > -3, open = Math.exp(between(OPEN.map(([a, v]) => [a, [Math.log(v)]]), high)[0][0]) * (1 + late ** 2)
 		const paint = dusk ? step(-14, -10, high) : fair, [low, mid, top, cloud] = between(SKY, dusk ? high : Math.max(high, 15)).map((c) => c.map((v) => v / open))
 		/* How much there is in the air: a golden layer at dawn, a ribbon on the water at night, next to nothing by day. */
@@ -2232,67 +2558,43 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 			/* The glow in the pass: gold before sunrise, the last warm band in the blue hour. */
 			uGate: dusk ? [0.05, -0.999] : [Math.sin(az), -Math.cos(az)], uThin: dusk ? 25 : 7, uBand: blue, uGlowC: dusk ? [1, 0.36, 0.12].map((v) => v * 6 * blue * step(-10, -5, high) / open) : [1, 0.36, 0.2].map((v) => v * 0.3 * step(-5.5, -2.2, high) * step(14, 6, high)),
 			/* The light of the sky on the land, and what the lit peaks add in the evening. */
-			uShade: [0, 1, 2].map((i) => 1 + fair * [-0.22, -0.22, -0.4][i] + blue * [6.2, 7, 5.6][i] + eve * (1 - blue) * [0.3, 0.62, 1.2][i]), uRose: [1, 0.7, 0.84].map((v) => v * 0.18 * eve * step(13, 5, high) * step(-2.5, 1, high)),
+			uShade: [0, 1, 2].map((i) => 1 + fair * [-0.16, -0.12, -0.24][i] + blue * [6.2, 7, 5.6][i] + eve * (1 - blue) * [0.3 - 0.2 * step(4, -2, high), 0.62, 1.2 + 0.5 * step(4, -2, high)][i]), uRose: [1, 0.76, 0.82].map((v) => v * 0.1 * eve * step(13, 5, high) * step(-2.5, 1, high)),
 			/* High clouds in the evening, at night and at dawn, small heaps by day. */
 			uSheet: 1 - step(9, 15, high), uPuff: step(12, 18, high), uCover: 0.45, uHigh: through(Math.max(high + 3.4, 1.4)).map((v, i) => (v * SUN * step(-7, 1.5, high) ** 2 + moonC[i] * 0.6) * (1 - paint) + 3 * cloud[i] * paint),
-			/* The sky's limits. On the land a positive fourth value lifts
-			   shadows for dark ink, a negative one dims highlights for white. */
-			uTone: high < TURN ? [0.172, 0.16 * step(0, TURN, high), 0, -ground] : [0.16 * Math.exp(0.45 * (high - TURN)), 0.186, 5 * step(TURN, 14.5, high), ground], uClear: step(16, 11.5, high) * step(3, 9, high),
 			uLamp: 12 * step(6, -4, high) / open
 		}
 	}
 	/* Land and its reflection are drawn only when the light or the camera changes. */
 	const COLUMNS = small ? 300 : 420, ROWS = small ? 340 : 480, HW = small ? 1024 : 2048, SW = small ? 384 : 512, CW = small ? 512 : 1024
-	let layers = null, boxW = 0, boxH = 0, wide = 1, narrow = false, drawnAs = '', shownAs = '', litAs = '', framed = '', stirred = false, ready = false, leant = 0, seen = true
-	let stood = null, painted = '', flight = [], leaf = [0, 0], ends = [0, 0, 0, 0], rested = 0, strip = 0, sight, near, front, plain, slips, house, counted = false, chosen = 0, shadeF, skyF, castF, topF, openF
+	let layers = null, boxW = 0, boxH = 0, wide = 1, drawnAs = '', shownAs = '', litAs = '', framed = '', stirred = false, ready = false, leant = 0
+	let stood = null, painted = '', flight = [], rested = 0, strip = 0, sight, near, front, plain, broad, stone, trunk, slips, house, counted = false, chosen = 0, shadeF, skyF, castF, topF, openF
 	const aim = { x: 0, y: 0 }, lean = { x: 0, y: 0 }, cabinAt = [12.6, 0.64, -36]
 	/* How far the land reaches to either side, as a share of the distance: enough for this window, and more for a very wide one. */
 	let reach = 0, COLS = 0
-	const spans = () => Math.max(...bounds().map(Math.abs)) > 0.95 ? 1.5 : 1
+	const spans = (wide) => { const most = Math.max(...bounds(wide).map(Math.abs)); return most > 1.22 ? 1.5 : most > 1 ? 1.25 : 1 }
+	const narrow = () => spans(given.w / given.h) > reach
 
-	/* Room for a turn, in CSS pixels. Stay left of the pass on a phone and
-	   above it on a wide screen. When the words or a close lens fill the sky,
-	   use the margin above the words, clear of the tools. */
-	function orbit(w, h, lines, low, rem) {
-		if (w < h) {
-			const top = Math.max(h * 0.39, low * rem + 22)
-			if (top < h * 0.5) return [24, w / 2 - 65, top, Math.max(h * 0.49, top + 44)]
-		} else if (w / h < 4.3) {
-			const bottom = h * 0.18
-			const upper = Math.max(0, ...lines.filter(([, , , top]) => top * rem < bottom + 12).map(([x]) => x * rem))
-			const left = Math.max(w / 2 - 12, upper + 38)
-			const right = Math.min(w - 140, w / 2 + h * 0.38)
-			if (right - left > 76) return [left, right, Math.max(20, h * 0.06), bottom]
-		}
-		return [Math.max(32, w / 2 - 240), w / 2, 15, 33]
-	}
-	/* The page in rem, and where the words end in it: right, right in the last lines, down, and left. */
-	function measure(w, h) {
-		const line = document.createRange(), at = canvas.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize), words = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), all = []
-		while (words.nextNode()) { line.selectNodeContents(words.currentNode); for (const r of line.getClientRects()) if (r.width) all.push([(r.right - at.left) / rem, (r.bottom - at.top) / rem, (r.left - at.left) / rem, (r.top - at.top) / rem]) }
-		const low = Math.max(...all.map(([, y]) => y))
-		leaf = [w / rem, h / rem]
-		flight = orbit(w, h, all, low, rem)
-		ends = [Math.max(...all.map(([x]) => x)), Math.max(...all.filter(([, y]) => y > low - 5).map(([x]) => x)), low, Math.min(...all.map(([, , x]) => x))]
-		/* When longer messages reach the ridge in a full-height view,
-		   start the land filter in the margin beside the first letters. */
-		if (w >= h && !shortView() && low > leaf[1] * 0.34) ends[3] -= 1.5
-	}
 	function drop() {
 		chosen++
+		trial = null
 		if (!layers) return
 		layers.textures.forEach((t) => gl.deleteTexture(t)); layers.stores.forEach((b) => gl.deleteRenderbuffer(b)); layers.frames.forEach((f) => gl.deleteFramebuffer(f))
 		made = made.filter((t) => !layers.textures.includes(t)); layers = null
 	}
-	function size(w, h) {
+	async function size(w, h) {
 		if (!w || !h) return
-		measure(w, h)
+		trial = null
 		boxW = w; boxH = h
 		wide = w / h
-		narrow = wide < 1
-		if (spans() > reach) return start()
-		const [W, H] = stretch(w, h), frame = [W, H].join()
-		if (framed !== frame) { framed = frame; stood = null; strips('open', openF, HW / 2, 1, columns(HW / 2)); choose() }
+		flight = airspace(w, h)
+		const [W, H] = resolve(w, h), frame = [W, H].join(), gentle = slow || !ready
+		if (framed !== frame) {
+			framed = frame; stood = null
+			const n = HW / 2, seen = columns(n), values = { ...UNIT, uHome: cabinAt }
+			if (gentle) await bands('open', openF, n * reach, n, values, ...seen)
+			else band('open', openF, n * reach, n, values, 0, n, ...seen)
+			for (const _ of choose()) if (gentle) await rest(0)
+		}
 		shownAs = ''
 		if (layers?.w === W && layers.h === H) return
 		drop()
@@ -2303,40 +2605,43 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		layers = { w: W, h: H, mw, mh, aw, ah, smooth, flat, below, airF, nextF, whole, textures: [land, deep, next, mirror, air], stores, frames: [smooth, flat, below, airF, nextF, whole] }
 		drawnAs = ''
 	}
-	/* Where trees are sown: from, to, how far aside, how many. On the headland, on the far shore, and up the slopes until the ground lets none grow. */
-	const NEAR = [24, 64, 0.8, 1100], PLAIN = [58, 240, 0.78, small ? 15000 : 27000], HIGH = [240, 380, 0.78, small ? 14000 : 30000], SETS = [NEAR, PLAIN, HIGH], FRONT = 150, HEADLAND = [20, 1, -37], SEEN = 256
-	/* A very wide window looks closer instead of farther to the sides, where a picture only stretches. */
-	const angle = () => Math.min(Math.tan((narrow ? 0.96 : 0.62) / 2), 1.4 / wide)
-	/* From the one place on the shore most of the land hides behind other land or lies beside the view. Only the rest is drawn, the nearest first. */
-	const bounds = () => [-1, 1].map((k) => Math.tan((narrow ? 0.17 : 0) + k * Math.atan(angle() * wide)) + k * 0.05)
-	/* In strips, so that no single piece of work holds the display. */
-	async function strips(name, frame, w, n, [a, b] = [0, w * reach]) {
-		gl.enable(gl.SCISSOR_TEST)
-		for (let i = 0; i < n; i++) {
-			gl.scissor(a, (w / n) * i, b - a, w / n)
-			sheet(name, frame, w * reach, w, { ...UNIT, uHome: cabinAt })
-			if (n > 1) await drained()
-		}
-		gl.disable(gl.SCISSOR_TEST)
+	/* A new size clears the canvas, so it waits for the picture that fills it. */
+	function fitted() {
+		if (canvas.width !== layers.w || canvas.height !== layers.h) [canvas.width, canvas.height] = [layers.w, layers.h]
 	}
+	/* From, to, how far aside, how many. On the headland, on the far shore, and up the slopes until the ground lets none grow. */
+	const NEAR = [24, 48, 0.8, PLANTED.length], PLAIN = [48, 240, 0.78, small ? 15000 : 27000], HIGH = [240, 380, 0.78, small ? 14000 : 30000], SETS = [NEAR, PLAIN, HIGH], FRONT = 150, HEADLAND = [20, 1, -37], SEEN = 256
+	/* The eye is a boat this far out on the water. */
+	const OUT = 10
+	/* From the one place near the shore most of the land hides behind other land or lies beside the view. Only the rest is drawn, the nearest first. */
+	const bounds = (shape = wide) => { const { h, yaw } = camera(shape); return [-1, 1].map((k) => Math.tan(yaw + k * Math.atan(h * shape)) + k * 0.05) }
 	/* The columns of a sheet w high that this window sees. */
 	const columns = (w) => bounds().map((v, i) => clamp(Math.round((v / 2 + reach / 2) * w) + i * 16 - 8, 0, w * reach))
 	const drawn = [{}, {}]
-	function choose() {
+	/* It goes in steps, so that the page can answer in between where the two share a thread. */
+	function* choose() {
 		const [left, right] = bounds(), inside = (x, d, room) => x > left * (d - 6) - room && x < right * (d - 6) + room
 		const shows = (u, v, tall, eye) => { const i = (clamp(Math.round(v * SEEN - 0.5), 0, SEEN - 1) * SEEN + clamp(Math.round(u * SEEN - 0.5), 0, SEEN - 1)) * 3, top = sight[i]; /* The lake also shows the bank just below the water. */return top > (eye > 1 ? -1.5 : -0.1) && top + tall > sight[i + eye] }
-		const some = (tree) => tree.spots.filter(([x, z]) => inside(x, 6 - z, 4) && shows(x / (6 - z) / (2 * reach) + 0.5, Math.log((6 - z) / 8) / 4.4773, 4.5, 1)), woods = some(plain), headland = some(near)
+		const some = (tree) => tree.spots.filter(([x, z]) => inside(x, 6 - z, 4) && shows(x / (6 - z) / (2 * reach) + 0.5, Math.log((6 - z) / 8) / 4.4773, 4.5, 1)), woods = some(plain)
+		yield
+		const headland = some(near)
 		load(gl.ARRAY_BUFFER, near.seen, new Float32Array(headland.flat())); near.count = headland.length
-		drawn.forEach((view, lake) => {
-			const quads = []
+		for (const tree of [broad, stone, trunk]) { const list = some(tree); load(gl.ARRAY_BUFFER, tree.all, new Float32Array(list.flat())); tree.count = list.length }
+		for (const lake of [0, 1]) {
+			const view = drawn[lake], quads = []
 			for (let j = 0; j + 1 < ROWS; j++) for (let i = 0; i + 1 < COLS; i++) {
+				if (!i && j % 32 === 31) yield
 				const u = (i + 0.5) / (COLS - 1), v = (j + 0.5) / (ROWS - 1), d = 8 * Math.exp(v * 4.4773)
 				if (inside((u - 0.5) * 2 * reach * d, d, 3 + d * 0.01) && shows(u, v, (lake ? 3 : 1.5) + d * 0.01, 1 + lake)) quads.push(j * COLS + i)
 			}
 			/* High up the trees are too small for the lake to show. */
 			view.quads = quads
-			keep(view, lake ? woods.filter(([, z]) => z > -PLAIN[1]) : woods, net(quads, () => true))
-		})
+			yield
+			const corners = net(quads, () => true)
+			yield
+			keep(view, lake ? woods.filter(([, z]) => z > -PLAIN[1]) : woods, corners)
+			yield
+		}
 		counted = false; chosen++
 	}
 	const load = (where, buffer, data) => { gl.bindVertexArray(null); gl.bindBuffer(where, buffer); gl.bufferData(where, data, gl.STATIC_DRAW) }
@@ -2442,11 +2747,16 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		gl.drawElements(gl.TRIANGLES, house.n, gl.UNSIGNED_SHORT, 0)
 		use(P.cast, { ...s, uSet: NEAR, uSize: 2.25 })
 		grove(near, near.all, 0, near.spots.length)
+		strew()
+	}
+	/* What stands or lies along the water: few enough to be drawn whole. */
+	function strew() {
+		for (const tree of [broad, stone, trunk]) grove(tree, tree.all, 0, tree.count)
 	}
 	/* The land comes in PARTS of about the same cost: the headland, five of woods, the rest ground. */
 	const PARTS = 14, FEW = 2, RIM = 0
-	function solid(s, mirrored, part = -1) {
-		const slice = (n, k, of) => part < 0 ? [0, n] : [Math.floor(n * k / of), Math.floor(n * (k + 1) / of)]
+	function solid(s, mirrored, part = -1, fine = 1) {
+		const slice = (n, k, of) => part < 0 ? [0, n] : [Math.floor(n * k / of), Math.floor(n * (k + 1) / of)], woods = 5 * fine
 		if (part < 1) {
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 			use(P.house, s)
@@ -2454,21 +2764,22 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 			gl.drawElements(gl.TRIANGLES, house.n, gl.UNSIGNED_SHORT, 0)
 			use(P.wood, { ...s, uSet: NEAR, uSize: 2.25 })
 			grove(near, near.seen, 0, near.count)
+			strew()
 		}
 		const view = drawn[+mirrored]
-		if (part < 6 && part) {
-			const [from, to] = slice(view.trees.length, part - 1, 5)
+		if (part <= woods && part) {
+			const [from, to] = slice(view.trees.length, part - 1, woods)
 			use(P.wood, { ...s, uSet: PLAIN, uSize: 2.5 })
 			const cut = clamp(view.front, from, to), end = clamp(view.full, from, to)
 			if (cut > from) grove(front, view.list, from, cut)
 			if (end > cut) grove(plain, view.list, cut, end)
 			if (to > end) thicket(view, end - view.full, to - view.full)
 		}
-		if (part < 0 || part > 5) {
+		if (part < 0 || part > woods) {
 			use(P.land, { ...s, uGrid: [COLS, ROWS] })
 			/* Only the reflected eye, below ground, sees the underside of the bank. */
 			if (!mirrored) gl.enable(gl.CULL_FACE)
-			ground(view, ...slice(view.corners / 3, part - 6, PARTS - 6))
+			ground(view, ...slice(view.corners / 3, part - 1 - woods, (PARTS - 6) * fine))
 			if (!mirrored) gl.disable(gl.CULL_FACE)
 		}
 	}
@@ -2493,12 +2804,17 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		gl.depthMask(true)
 		gl.disable(gl.BLEND)
 	}
-	function mirror(s) {
+	/* The land or its reflection: at once, or in small parts with a rest after each. */
+	const FINE = 3
+	function plate(s, lake, part, fine) {
 		gl.enable(gl.DEPTH_TEST)
-		gl.bindFramebuffer(gl.FRAMEBUFFER, layers.below)
-		gl.viewport(0, 0, layers.mw, layers.mh)
-		solid({ ...s, uMirror: -1 }, true)
-		mips(UNIT.uMir)
+		gl.bindFramebuffer(gl.FRAMEBUFFER, lake ? layers.below : layers.smooth)
+		gl.viewport(0, 0, lake ? layers.mw : layers.w, lake ? layers.mh : layers.h)
+		solid(lake ? { ...s, uMirror: -1 } : s, lake, part, fine)
+	}
+	async function plates(s, lake) {
+		for (let part = 0; part < 1 + (PARTS - 1) * FINE; part++) { plate(s, lake, part, FINE); if (part % (queue > PIECE ? 6 : 2) === 1) await breathe() }
+		await breathe()
 	}
 	function copy(from, to, what, w = layers.w, h = layers.h) {
 		gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from)
@@ -2506,15 +2822,16 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, what, gl.NEAREST)
 	}
 	const STRIPS = 11, project = (vp, [x, y, z]) => { const w = vp[3] * x + vp[7] * y + vp[11] * z + vp[15]; return [(vp[0] * x + vp[4] * y + vp[8] * z + vp[12]) / w, (vp[1] * x + vp[5] * y + vp[9] * z + vp[13]) / w] }
-	const stand = (x, y) => { const h = angle(), eye = [x * 0.55, 2.3 + y * 0.22, 0], yaw = (narrow ? 0.17 : 0) - x * 0.012, b = basis(yaw, Math.atan(h * (narrow ? 0.36 : 0.25))); return { h, eye, yaw, b, vp: mul(lens(Math.atan(h) * 2, wide, 0.5, 900), look(eye, b)) } }
+	const stand = (x, y) => { const { h, yaw: turn, up } = camera(wide), eye = [x * 0.55, 2.3 + y * 0.22, -OUT], yaw = turn - x * 0.012, b = basis(yaw, Math.atan(h * up)); return { h, eye, yaw, b, vp: mul(lens(Math.atan(h) * 2, wide, 0.5, 900), look(eye, b)) } }
 	/* Keep the initial phase small for the shaders. The wind and mist don't loop together. */
-	let previous = phase(), t = previous % 4000
+	let previous, t
+	/* The view that the sheets of the card hold, with its hour, season and shape, all of one moment. There is none while any of them changes. */
+	let trial = null
 	const signature = ({ hour, season, birds, paused }) => [hour, season, birds, paused].join()
-	async function render(ms) {
+	async function render(ms, gentle = slow || !ready) {
 		if (!layers) return
-		const current = settings()
-		const { hour, season, paused } = current
-		painted = signature(current)
+		const { hour, season, paused } = given
+		painted = signature(given)
 		const weather = SEASONS[season]
 		const drift = 1 - Math.exp(-clamp(ms - leant, 0, 100) / 260)
 		leant = ms
@@ -2527,36 +2844,34 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		for (const w of ['x', 'y']) lean[w] = Math.abs(aim[w] - lean[w]) < 0.006 ? aim[w] : lean[w] + (aim[w] - lean[w]) * drift
 		const now = light(hour), { h, eye, yaw, b, vp } = stand(lean.x, lean.y)
 		const [gx, gy] = project(vp, [cabinAt[0], cabinAt[1] + 0.32, cabinAt[2]])
-		const s = { ...now, ...UNIT, ...weather, uTime: t, uMirror: 1, uEye: eye, uVP: vp, uHaze: 0.0002 + 0.0003 * now.air, uMist: now.air, uF: b.f, uR: b.r.map((v) => v * h * wide), uU: b.u.map((v) => v * h), uPix: (2 * h) / layers.h, uHome: cabinAt, uGlow: [gx, gy, 1], uFrom: cube(now.uL, HEADLAND, 16), uPage: leaf, uEnds: ends }
+		const s = { ...now, ...UNIT, ...weather, uTime: t, uMirror: 1, uEye: eye, uVP: vp, uHaze: 0.0002 + 0.0003 * now.air + 0.0004 * now.uFair, uMist: now.air, uF: b.f, uR: b.r.map((v) => v * h * wide), uU: b.u.map((v) => v * h), uPix: (2 * h) / layers.h, uHome: cabinAt, uGlow: [gx, gy, 1], uFrom: cube(now.uL, HEADLAND, 16) }
 		const as = [...eye, yaw, hour, season].join()
 		stirred = as !== drawnAs
+		if (stirred) trial = null
 		if (hour !== litAs) {
 			litAs = hour
 			sheet('sky', skyF, 256, 128, { ...s, uSun: now.low })
 			mips(UNIT.uSky)
+			if (gentle) await breathe()
 		}
 		if (!stood || dot(stood, s.uL) < 1 - 2e-6) {
 			const [a, b] = columns(SW)
 			stood = s.uL
-			gl.enable(gl.SCISSOR_TEST)
-			gl.scissor(a, 0, b - a, SW)
-			sheet('shade', shadeF, SW * reach, SW, s)
-			gl.disable(gl.SCISSOR_TEST)
+			if (gentle) await bands('shade', shadeF, SW * reach, SW, s, a, b)
+			else band('shade', shadeF, SW * reach, SW, s, 0, SW, a, b)
 			casting(s, castF)
-			if (slow || !ready) await drained()
+			if (gentle) await breathe()
 		}
 		if (stirred) {
 			drawnAs = as
-			mirror(s)
-			if (slow || !ready) await drained()
-			const { w, h } = layers
-			gl.enable(gl.DEPTH_TEST)
-			gl.bindFramebuffer(gl.FRAMEBUFFER, layers.smooth)
-			gl.viewport(0, 0, w, h)
-			solid(s, false)
-			copy(layers.smooth, layers.flat, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT, w, h)
+			if (gentle) await plates(s, true)
+			else plate(s, true)
+			mips(UNIT.uMir)
+			if (gentle) await plates(s, false)
+			else plate(s, false)
+			copy(layers.smooth, layers.flat, gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
 			gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT])
-			if (slow || !ready) await drained()
+			if (gentle) await breathe()
 		}
 		rested = stirred ? 0 : rested + 1
 		if (rested > CALM) refine(s, rested - CALM - 1)
@@ -2564,12 +2879,20 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		s.uTexel = [0.5 / layers.w, 0.5 / layers.h]
 		s.uLip = layers.h + FEATHER
 		/* At rest only the water is new in every frame. Clouds and mist drift so slowly that the rest of the picture takes turns, one strip in each. */
-		const same = [as, ...s.uEnds].join(), shore = Math.ceil(layers.h * (0.5 - s.uF[1] / s.uU[1] / 2)) + 2
+		const shore = Math.ceil(layers.h * (0.5 - s.uF[1] / s.uU[1] / 2)) + 2
 		if (stirred) shownAs = ''
-		if (stirred || same !== shownAs || strip === 0) sheet('mist', layers.airF, layers.aw, layers.ah, s)
-		if (stirred) sheet('scene', null, layers.w, layers.h, s)
+		if (gentle) {
+			if (stirred || as !== shownAs) {
+				await bands('mist', layers.airF, layers.aw, layers.ah, s)
+				await bands('scene', layers.whole, layers.w, layers.h, s)
+				shownAs = as; strip = 0
+			}
+		} else if (stirred || as !== shownAs || strip === 0) sheet('mist', layers.airF, layers.aw, layers.ah, s)
+		fitted()
+		if (stirred && !gentle) sheet('scene', null, layers.w, layers.h, s)
 		else {
-			if (same !== shownAs) { shownAs = same; strip = 0; sheet('scene', layers.whole, layers.w, layers.h, s) }
+			if (gentle) { /* It is all there. */ }
+			else if (as !== shownAs) { shownAs = as; strip = 0; sheet('scene', layers.whole, layers.w, layers.h, s) }
 			else {
 				gl.enable(gl.SCISSOR_TEST)
 				const at = (k) => shore + Math.round((layers.h - shore) * k / STRIPS)
@@ -2590,12 +2913,13 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 			copy(layers.whole, null, gl.COLOR_BUFFER_BIT)
 			gl.bindFramebuffer(gl.FRAMEBUFFER, null)
 		}
+		trial ??= { s, hour, season, w: boxW, h: boxH, shape: framed }
 		gl.enable(gl.BLEND)
 		gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 		/* A slow frame may have waited for the card while a new record arrived. */
-		const birds = settings().birds
+		const birds = given.birds
 		if (birds) {
-			const [left, right, top, bottom] = flight
+			const [left, right, top, bottom] = flight, narrow = wide < 1
 			const width = right - left, height = bottom - top
 			/* Leave room to bank at either end. Project the span in CSS pixels
 			   so that a change of lens or pixel density never hides the flock. */
@@ -2621,94 +2945,247 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		}
 		if (weather.uFall) { use(P.flake, { ...s, uPx: layers.h / h }); gl.bindVertexArray(empty); gl.drawArrays(gl.POINTS, 0, 900) }
 		gl.disable(gl.BLEND)
-		/* Change ink in the very frame in which the light changes. */
-		if (ready) {
-			head.classList.toggle('bright', now.high >= TURN)
-			if (!canvas.classList.contains('lit')) canvas.classList.add('lit')
-		}
+		if (ready && !lit) say({ lit: lit = true })
 	}
 	/* Never queue pictures faster than the device can finish them. Slow devices keep
 	   a full-size still and draw only the last change made while they were busy. */
-	let tick, fence, last = 0, slow = false, late = 0, dirty = false, painting = false
-	const moving = () => seen && !document.hidden && !slow && !settings().paused
+	let tick, fence, last = 0, slow = true, late = 0, dirty = false, painting = false, lit = false
+	const moving = () => given.seen && !slow && !given.paused
 	function next() {
-		if (ready && seen && !document.hidden && !tick && !painting) tick = requestAnimationFrame(loop)
+		if (ready && given.seen && !tick && !painting) tick = requestAnimationFrame(loop)
 	}
 	function wake() { dirty = true; next() }
-	async function loop(ms) {
+	function loop(ms) {
 		tick = 0
-		if (!ready || !seen || document.hidden || gl.isContextLost()) return
+		if (!ready || !given.seen || gl.isContextLost()) return
 		if (fence) {
 			if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return next()
 			gl.deleteSync(fence)
 			fence = null
-			if (!dirty && last && ms - last > 100 && ++late >= 3) slow = true
-			else if (ms - last < 60) late = 0
+			/* Frames far apart, or for longer a little apart, mean that others need the machine. The water rests until there is room again. */
+			if (!dirty && last && ms - last > (stirred ? 100 : 60)) late += ms - last > 100 ? 1 : 0.4
+			else late = Math.max(0, late - 0.25)
+			if (late >= 3) run(rally)
 		}
 		if (!dirty && !moving()) return
 		if (!dirty && !stirred && ms - last < 30) return next()
+		if (narrow()) return start()
 		dirty = false
 		last = ms
-		if (boxW !== canvas.clientWidth || boxH !== canvas.clientHeight) {
-			size(canvas.clientWidth, canvas.clientHeight)
-			if (!ready) return
-		}
+		run(() => paint(ms))
+	}
+	async function paint(ms) {
 		painting = true
-		try { await render(ms) } catch (error) { return failed(error) }
-		painting = false
-		fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
-		if (moving() && !counted && rested > 20) census().catch(failed)
+		begun = performance.now()
+		try {
+			if (boxW !== given.w || boxH !== given.h) await size(given.w, given.h)
+			await render(ms)
+			fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+		} finally { painting = false }
+		if (moving() && !counted && rested > 20) run(census)
+		if (moving() ? rested > 90 : slow && (faded || !trying)) run(portray)
 		if (dirty || moving()) next()
 	}
-	function update() {
+	/* Whether the picture shows how things stand. */
+	const current = () => boxW === given.w && boxH === given.h && signature(given) === painted
+	/* What the page says: how things stand, where the pointer is, or that it is over. */
+	function tell(words) {
+		if (words.stop) { lost(); if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext(); return }
+		if (words.aim) {
+			if (ready && moving()) { [aim.x, aim.y] = words.aim; wake() }
+			return
+		}
+		const old = given
+		given = words
+		if (!old) {
+			t = (previous = phase()) % 4000
+			return start()
+		}
+		if (!given.seen) last = late = 0
 		if (!ready) return
-		const w = canvas.clientWidth, h = canvas.clientHeight
-		if (!w || !h) return
-		if (boxW !== w || boxH !== h) return wake()
-		const old = [ends, flight].join()
-		measure(w, h)
-		if (old !== [ends, flight].join() || signature(settings()) !== painted) wake()
+		if (current()) next()
+		else wake()
+		if (slow && !trying && old.paused && !given.paused) run(() => rally(0))
 	}
 
-	/* Getting ready goes piece by piece. A lost context or a different theme
-	   cancels even the work waiting for the graphics card. */
-	const GONE = {}
-	let turn = 0, rest
-	const drained = async () => {
+	/* Room for moving water. The still picture stays until the display keeps time and a frame of the water, drawn out of sight
+	   without moving it, is quick: first a thin band, then its whole half of the picture, three times. After each refusal the next try comes later;
+	   a minute of good running forgets that. So a busy machine gets a still lake, and never one that starts and stops. */
+	let trying = false, faded = false, pause = 4000, since = 0
+	const later = () => { const ms = pause; pause = Math.min(pause * 2, 300000); return ms }
+	async function rally(after) {
+		if (performance.now() - since > 60000) pause = 4000
+		after ??= later()
+		trying = slow = true
+		late = 0
+		try {
+			for (;; after = later()) {
+				await rest(after)
+				if (await roomy()) break
+				/* Not while the living view is still fading in. */
+				await rest(3000)
+				faded = true
+				run(portray)
+				if (given.paused) return
+			}
+			slow = false
+			since = performance.now()
+			last = 0
+			previous = phase()
+			next()
+		} finally { trying = false }
+	}
+	async function roomy() {
+		for (let i = 0; i < 3; i++) {
+			if (await frame() > LATE || painting) return false
+			const { w, h } = layers, thin = Math.ceil(h / 24)
+			for (const share of [thin, Math.ceil(h / 2)]) {
+				if (!trial || painting) return false
+				const from = performance.now()
+				band('scene', layers.nextF, w, h, { ...trial.s, uLip: h + FEATHER }, 0, share)
+				await drained()
+				if (performance.now() - from > (share === thin ? 14 : 45)) return false
+			}
+		}
+		return true
+	}
+	/* A small picture for the next visit, without birds and snow, once the land has its clean edges. If the view changes meanwhile, the next one is taken instead. */
+	let drawnFor, posing = false
+	async function portray() {
+		if (posing || !given.keeps) return
+		posing = true
+		try {
+			while (trial && (!moving() || rested > 90) && !(drawnFor && alike(drawnFor, trial) && Math.abs(drawnFor.hour - trial.hour) < 1 && drawnFor.shape === trial.shape)) await pose(trial)
+		} finally { posing = false }
+	}
+	async function pose(view) {
+		const { s, hour, season } = view, w = Math.min(1000, view.w), h = Math.round(view.h * w / view.w), colour = store(0, gl.RGBA8, w, h), into = frameOf(colour), answer = gl.createBuffer()
+		try {
+			begun = performance.now()
+			await bands('scene', into, w, h, { ...s, uLip: h + FEATHER })
+			if (view !== trial) return
+			gl.bindFramebuffer(gl.FRAMEBUFFER, into)
+			gl.bindBuffer(gl.PIXEL_PACK_BUFFER, answer)
+			gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ)
+			gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0)
+			gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+			await drained()
+			const upside = new Uint8Array(w * h * 4), data = new ImageData(w, h)
+			gl.bindBuffer(gl.PIXEL_PACK_BUFFER, answer)
+			gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, upside)
+			gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+			for (let y = 0; y < h; y++) data.data.set(upside.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4)
+			const paper = self.OffscreenCanvas ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h })
+			paper.getContext('2d').putImageData(data, 0, 0)
+			const kind = 'image/jpeg', picture = await (paper.convertToBlob ? paper.convertToBlob({ type: kind, quality: 0.8 }) : new Promise((done) => paper.toBlob(done, kind, 0.8)))
+			drawnFor = view
+			if (picture) say({ picture, hour, season, w, h })
+		} finally { gl.deleteFramebuffer(into); gl.deleteRenderbuffer(colour); gl.deleteBuffer(answer) }
+	}
+
+	/* Whatever waits for the card runs as a task. A lost context, a wider window or a different theme stops them all, and cuts their rests short,
+	   and a new preparation begins only when the last has ended. So none wakes up in the time of the next, and what a task marks as under way ends with it. */
+	const GONE = {}, tasks = new Set(), resting = new Set()
+	let turn = 0, served = 0
+	async function run(work) {
+		waited = 0
+		asked = performance.now()
+		const task = work().catch(failed)
+		tasks.add(task)
+		await task
+		tasks.delete(task)
+	}
+	async function start() {
+		halt()
+		const mine = turn
+		await Promise.all(tasks)
+		if (mine !== turn) return
+		served = turn
+		run(prepare)
+	}
+	function halt() {
+		turn++
+		ready = false
+		for (const done of resting) done()
+	}
+	async function rest(ms) {
+		let done, timer
+		await new Promise((end) => { resting.add(done = end); timer = setTimeout(end, ms) })
+		clearTimeout(timer)
+		resting.delete(done)
+		if (served !== turn || gl.isContextLost()) throw GONE
+	}
+	async function drained() {
 		const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
 		gl.flush()
 		try {
-			do await rest(8); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED)
+			do await rest(4); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED)
 		} finally { gl.deleteSync(f) }
 	}
-	async function prepare() {
-		const mine = ++turn
-		dirty = ready = false
-		rest = async (ms) => {
-			await new Promise((done) => setTimeout(done, ms))
-			if (mine !== turn || gl.isContextLost()) throw GONE
+	/* A piece keeps the card for about PIECE ms, which with the rest after it makes two frames of a display at 60 Hz.
+	   After it the display gets a frame. While frames come late although the card has nothing from us, others need the machine:
+	   each piece then waits twice as long as the one before. The first frame on time ends that, and so does the end of GRACE:
+	   a machine that is still busy after so many ms stays so, and the reader waits for the lake. */
+	const PIECE = 26, LATE = 50, GRACE = 2000, PATIENCE = 8000
+	let wait = 0, waited = 0, asked = 0, begun = 0, queue = 0, slowly = 0
+	const frame = async () => {
+		const from = performance.now()
+		await new Promise((done) => requestAnimationFrame(done))
+		await rest(0)
+		return performance.now() - from
+	}
+	/* Tells how much longer the piece should have been, or shorter. In a very large window the card is busy with the page's own frames and even an empty piece
+	   takes its time. That queue is not the piece's fault: it is measured now and then, and a piece may take as long as it does, or the lake would never come. */
+	async function breathe() {
+		await drained()
+		const took = performance.now() - begun
+		if (took > 6) {
+			if (await frame() <= LATE) wait = 0
+			else if (waited < GRACE) {
+				waited += wait = wait * 2 || 125
+				await rest(wait)
+			}
+			begun = performance.now()
+			if (took > 2 * PIECE && slowly++ % 8 === 0) {
+				await drained()
+				queue = performance.now() - begun
+				begun = performance.now()
+			}
 		}
-		const piece = async (act) => { await rest(0); return act() }
-		wide = canvas.clientWidth / canvas.clientHeight
-		narrow = wide < 1
-		framed = resolve(canvas.clientWidth, canvas.clientHeight).join()
+		queue = Math.min(queue, took)
+		return clamp(Math.max(2 * queue, PIECE * (performance.now() - asked) / PATIENCE), PIECE, 8 * PIECE) / Math.max(1, took - queue)
+	}
+	async function prepare() {
+		dirty = false
+		slow = true
+		const piece = async (act) => { await rest(0); begun = performance.now(); return act() }
 		/* Widening the view repopulates the same geometry buffers. Only a
 		   fresh context needs new programs and meshes. */
 		if (!P) {
-			await piece(compile)
-			while (!linked()) await rest(8)
-			/* A question to a busy card holds the page, so all are asked while it has nothing to do, a few at a time. */
-			await drained()
-			for (let i = 0, all = Object.keys(P); i < all.length; i += 6) await piece(() => all.slice(i, i + 6).forEach(inspect))
+			/* Asked again after a lost context, or no sheet could be drawn. */
+			gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')
+			side = gl.getExtension('KHR_parallel_shader_compile')
+			P = {}
+			/* A question to a busy card holds the thread, so each is asked when its answer is there. */
+			for (let i = 0, all = Object.keys(SOURCES), n = side ? 4 : 1; i < all.length; i += n) {
+				const some = all.slice(i, i + n)
+				await piece(() => compile(some))
+				while (!linked(some)) await rest(8)
+				await breathe()
+				for (const k of some) await piece(() => inspect(k))
+			}
 			await piece(() => {
 				empty = gl.createVertexArray()
-				near = shape(conifer(9, 8)); front = shape(spruce(6, 6)); plain = shape(spruce(3, 3)); house = shape(cabin)
-				for (const tree of [near, front, plain]) { gl.bindVertexArray(tree.vao); gl.enableVertexAttribArray(2); gl.vertexAttribDivisor(2, 1) }
-				near.all = gl.createBuffer(); near.seen = gl.createBuffer(); drawn.forEach((view) => { view.list = view.slips = view.net = null })
+				near = shape(conifer(9, 8)); front = shape(spruce(6, 6)); plain = shape(spruce(3, 3)); house = shape(cabin); broad = shape(birch); stone = shape(boulder); trunk = shape(fallen)
+				for (const tree of [near, front, plain, broad, stone, trunk]) { gl.bindVertexArray(tree.vao); gl.enableVertexAttribArray(2); gl.vertexAttribDivisor(2, 1) }
+				for (const tree of [near, broad, stone, trunk]) tree.all = gl.createBuffer()
+				near.seen = gl.createBuffer(); drawn.forEach((view) => { view.list = view.slips = view.net = null })
 				slips = gl.createVertexArray(); gl.bindVertexArray(slips); for (const i of [0, 1, 2]) gl.enableVertexAttribArray(i)
 			})
 		}
 		/* A window much wider than before needs more land: the last picture stays until the new one is there. */
+		wide = given.w / given.h
+		framed = resolve(given.w, given.h).join()
 		drop()
 		stood = null; drawnAs = shownAs = litAs = ''
 		if (made.length) {
@@ -2716,18 +3193,18 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 			made.forEach((t) => gl.deleteTexture(t))
 			made = []
 		}
-		UNIT.uReach = reach = spans(); COLS = COLUMNS * reach
+		UNIT.uReach = reach = spans(wide); COLS = COLUMNS * reach
 		let answer, listF, list
 		await piece(async () => {
 			for (const [name, unit, w] of [['tile', UNIT.uTile, 512], ['waves', UNIT.uWaves, 256], ['stone', UNIT.uStone, 256]]) {
 				const frame = frameOf(texture(unit, w, w, BYTE, gl.LINEAR, gl.REPEAT))
-				sheet(name, frame, w, w, UNIT)
+				await bands(name, frame, w, w, UNIT)
 				mips(unit)
 				gl.deleteFramebuffer(frame)
 			}
 			const ground = texture(UNIT.uNext, HW * reach, HW, HALF), groundF = frameOf(ground), heightF = frameOf(texture(UNIT.uH, HW * reach, HW, HALF))
-			await strips('ground', groundF, HW, 16)
-			await strips('height', heightF, HW, 4)
+			await bands('ground', groundF, HW * reach, HW, { ...UNIT, uHome: cabinAt })
+			await bands('height', heightF, HW * reach, HW, { ...UNIT, uHome: cabinAt })
 			gl.deleteFramebuffer(heightF); gl.deleteFramebuffer(groundF); gl.deleteTexture(ground)
 		})
 		await piece(() => {
@@ -2739,10 +3216,12 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 			skyF = frameOf(texture(UNIT.uSky, 256, 128, HALF, gl.LINEAR, gl.CLAMP_TO_EDGE, gl.REPEAT))
 		})
 		/* What the page must know: the trees that grow, near and far, and what can be seen. It comes back in one piece and without holding the page. */
-		await piece(() => {
+		await piece(async () => {
 			list = texture(UNIT.uAir, 256, 1024, HALF); listF = frameOf(list); answer = gl.createBuffer()
-			;SETS.forEach((set, i) => sheet('trees', listF, 256, 256, { ...UNIT, uSet: set }, i * 256))
-			sheet('sight', listF, SEEN, SEEN, UNIT, 768)
+			for (const [i, set] of SETS.entries()) { sheet('trees', listF, 256, 256, { ...UNIT, uSet: set }, i * 256); await breathe() }
+			sheet('sight', listF, SEEN, SEEN, { ...UNIT, uOut: OUT }, 768)
+			await breathe()
+			gl.bindFramebuffer(gl.FRAMEBUFFER, listF)
 			gl.bindBuffer(gl.PIXEL_PACK_BUFFER, answer)
 			gl.bufferData(gl.PIXEL_PACK_BUFFER, 256 * 1024 * 16, gl.STREAM_READ)
 			gl.readPixels(0, 0, 256, 1024, gl.RGBA, gl.FLOAT, 0)
@@ -2751,97 +3230,78 @@ c=film(c);c=pow(clamp(c,0.,1.),vec3(.4545));float gr=dot(c,vec3(.3,.59,.11));c=c
 		await drained()
 		const told = new Float32Array(256 * 1024 * 4)
 		await piece(() => { gl.bindBuffer(gl.PIXEL_PACK_BUFFER, answer); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, told); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(answer); gl.deleteFramebuffer(listF); gl.deleteTexture(list) })
-		await piece(() => {
-			/* Of a place and those around it the highest top counts, and the lowest line of sight. */
-			sight = new Float32Array(SEEN * SEEN * 3)
-			for (let k = 0; k < 3; k++) {
-				const pick = k ? Math.min : Math.max, at = (x, y) => told[(768 * 256 + y * SEEN + x) * 4 + k], edge = (i) => clamp(i, 0, SEEN - 1), rows = new Float32Array(SEEN * SEEN)
-				for (let y = 0; y < SEEN; y++) for (let x = 0; x < SEEN; x++) rows[y * SEEN + x] = pick(at(edge(x - 1), y), at(x, y), at(edge(x + 1), y))
-				for (let y = 0; y < SEEN; y++) for (let x = 0; x < SEEN; x++) sight[(y * SEEN + x) * 3 + k] = pick(rows[edge(y - 1) * SEEN + x], rows[y * SEEN + x], rows[edge(y + 1) * SEEN + x])
-			}
-			;SETS.forEach(([from, to, wide, all], set) => {
-				const tree = set ? plain : near, at = set * 256 * 1024
-				const part = (i, k) => (Math.imul(i, k) >>> 0) / 2 ** 32
-				if (set < 2) tree.spots = []
-				for (let i = 0; i < all * reach / wide; i++) if (told[at + i * 4]) {
-					const j = i - all, b = part(i, 2447445414), side = (part(i, 3242174889) - 0.5) * 2, D = Math.sqrt(from ** 2 + (to ** 2 - from ** 2) * (j < 0 ? i + b : (j + b) * wide / (reach - wide)) / all)
-					tree.spots.push([(j < 0 ? side * wide : Math.sign(side) * (wide + (reach - wide) * Math.abs(side))) * (D + 6), -D, told[at + i * 4 + 1], told[at + i * 4 + 2]])
-				}
-				tree.spots.sort((a, b) => b[1] - a[1])
-			})
+		await steps(survey(told))
+		await piece(async () => {
+			for (const tree of [broad, stone, trunk]) { load(gl.ARRAY_BUFFER, tree.all, new Float32Array(tree.spots.flat())); tree.count = tree.spots.length }
 			load(gl.ARRAY_BUFFER, near.all, new Float32Array(near.spots.flat()))
 			casting({ ...UNIT, uHome: cabinAt, uFrom: cube([0, 1, 0], HEADLAND, 16) }, topF)
+			await breathe()
 			openF = frameOf(texture(UNIT.uN, HW * reach / 2, HW / 2, BYTE))
-			return strips('open', openF, HW / 2, 8, columns(HW / 2))
+			await bands('open', openF, HW / 2 * reach, HW / 2, { ...UNIT, uHome: cabinAt }, ...columns(HW / 2))
 		})
-		await piece(choose)
+		await steps(choose())
+		await breathe()
+		if (narrow()) return void start()
+		await size(given.w, given.h)
+		await render(performance.now())
 		await drained()
-		const before = performance.now()
-		size(canvas.clientWidth, canvas.clientHeight)
-		if (mine !== turn) return
-		await render(before)
-		await drained()
-		slow = performance.now() - before > 250
 		ready = true
 		/* If the reader moved the slider while this first picture was drawing, keep
-		   the matching flat view until the new picture and its ink can appear together. */
-		if (painted === signature(settings())) canvas.classList.add('lit')
-		update()
-		next()
+		   the matching flat view until the new picture can take its place. */
+		if (current()) {
+			/* The canvas must hold the picture before it shows. */
+			await frame(); await frame()
+			if (!lit) say({ lit: lit = true })
+		} else wake()
+		run(() => rally(0))
+	}
+	const steps = async (work) => { for (const _ of work) await rest(0) }
+	/* What the card told: the lines of sight, and the trees that grow. */
+	function* survey(told) {
+		/* Of a place and those around it the highest top counts, and the lowest line of sight. */
+		sight = new Float32Array(SEEN * SEEN * 3)
+		for (let k = 0; k < 3; k++) {
+			const pick = k ? Math.min : Math.max, at = (x, y) => told[(768 * 256 + y * SEEN + x) * 4 + k], edge = (i) => clamp(i, 0, SEEN - 1), rows = new Float32Array(SEEN * SEEN)
+			for (let y = 0; y < SEEN; y++) for (let x = 0; x < SEEN; x++) rows[y * SEEN + x] = pick(at(edge(x - 1), y), at(x, y), at(edge(x + 1), y))
+			for (let y = 0; y < SEEN; y++) for (let x = 0; x < SEEN; x++) sight[(y * SEEN + x) * 3 + k] = pick(rows[edge(y - 1) * SEEN + x], rows[y * SEEN + x], rows[edge(y + 1) * SEEN + x])
+			yield
+		}
+		for (const tree of [near, plain, broad, stone, trunk]) tree.spots = []
+		const part = (i, k) => (Math.imul(i, k) >>> 0) / 2 ** 32
+		for (const [set, [from, to, wide, all]] of SETS.entries()) {
+			for (let i = 0, n = set ? all * reach / wide : all; i < n; i++) {
+				const at = (set * 256 * 256 + i) * 4, y = told[at + 1], sort = told[at + 2]
+				if (y < 0.03) continue
+				const j = i - all, b = part(i, 2447445414), side = (part(i, 3242174889) - 0.5) * 2, D = Math.sqrt(from ** 2 + (to ** 2 - from ** 2) * (j < 0 ? i + b : (j + b) * wide / (reach - wide)) / all)
+				const [x, z] = set ? [(j < 0 ? side * wide : Math.sign(side) * (wide + (reach - wide) * Math.abs(side))) * (D + 6), -D] : PLANTED[i]
+				;[set ? plain : near, broad, stone, trunk][sort >> 3].spots.push([x + told[at], z + told[at + 3], y, Math.round(sort * 64) + 0.999 * part(i + 1, 1597334677)])
+			}
+			yield
+		}
+		for (const { spots } of [near, plain]) {
+			spots.sort((a, b) => b[1] - a[1])
+			yield
+		}
 	}
 	function failed(error) {
 		if (error === GONE || gl.isContextLost()) return
 		console.warn('Lake could not be drawn', error)
 		lost()
 	}
-	function start() { prepare().catch(failed) }
 	function lost() {
-		turn++
+		halt()
 		chosen++
-		painting = ready = false
 		cancelAnimationFrame(tick)
 		tick = last = late = 0
 		layers = P = stood = fence = null
 		made = []
 		framed = ''
-		canvas.classList.remove('lit')
-		lightPage()
+		lit = false
+		say({ dark: true })
 	}
-	const events = new AbortController(), { signal } = events
-	canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost() }, { signal })
-	canvas.addEventListener('webglcontextrestored', start, { signal })
-	const fit = new ResizeObserver(update)
-	fit.observe(canvas)
-	fit.observe(page)
-	const visible = new IntersectionObserver(([e]) => {
-		seen = e.isIntersecting
-		if (seen) { update(); next() }
-		else last = late = 0
-	})
-	visible.observe(canvas)
-	document.addEventListener('visibilitychange', () => {
-		if (document.hidden) last = late = 0
-		else next()
-	}, { signal })
-	calm.addEventListener('change', wake, { signal })
-	head.addEventListener('pointermove', (e) => {
-		if (!ready || !moving() || e.buttons || e.pointerType !== 'mouse' || e.target.closest('#tools')) return
-		aim.x = (e.pageX / innerWidth) * 2 - 1
-		aim.y = 1 - (e.pageY / boxH) * 2
-		wake()
-	}, { signal })
-	start()
-	return {
-		wake, update, lit: () => canvas.classList.contains('lit'),
-		stop() {
-			events.abort()
-			fit.disconnect()
-			visible.disconnect()
-			lost()
-			canvas.remove()
-			if (!gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext()
-		}
-	}
+	canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost() })
+	canvas.addEventListener('webglcontextrestored', start)
+	return tell
 }
 </script>
 <i id="ready" hidden></i>
