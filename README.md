@@ -43,7 +43,7 @@ responsibilities, so an agent can load several for one task.
 
 | Skill | What it does |
 | --- | --- |
-| `agent-loop` | Runs a durable work queue with bounded continuation across turns. Claude Code uses the skill's built-in hook. [Host setup](.agents/skills/agent-loop/references/hosts.md) covers optional registration for Amp, Codex, Grok Build, Antigravity, Devin and Factory Droid. Without an active hook, work continues within the turn. Not for one-turn tasks, scheduled unattended runs or delegated workers that do not own the queue. |
+| `agent-loop` | Works through a durable queue until its goal is met, within and across turns. It needs only a file and a shell with Python. An optional turn-end hook restarts a turn that ends too early; [the installer](.agents/skills/agent-loop/scripts/install_hook.py) registers it for Claude Code, Codex, Grok Build, Antigravity, Devin, Factory Droid and Amp. Not for one-turn tasks, scheduled unattended runs or delegated workers that do not own the queue. |
 | `keep-going` | Invoked by the user with a message sent during unfinished work: the agent replies, continues that work in the same turn and repeats the reply at the end. Only on explicit invocation. |
 | `reorient` | After a context compaction, or when it is unclear what is finished, checks the summary against git, PRs, CI and the files, then resumes the task. |
 | `task-closeout` | Completes housekeeping for tasks that changed files, systems, records, or deliveries: verifies outcomes, reconciles records and documentation, preserves evidence, cleans resources, and hands off remaining work. |
