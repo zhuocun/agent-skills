@@ -11,6 +11,7 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches) | `conductor` requires `always-proceed` for headless Antigravity dispatches | current |
 | [D-0006](#d-0006-conductor-corrects-cli-setup-before-fallback) | `conductor` corrects CLI setup before fallback | current |
 | [D-0007](#d-0007-conductor-retries-work-blocked-by-an-optional-sandbox) | `conductor` retries work blocked by an optional sandbox | current |
+| [D-0008](#d-0008-codex-harness-is-retired) | `codex-harness` is retired | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -148,3 +149,24 @@ applied_in: .agents/skills/conductor/references/cli-dispatch.md, Rules for every
 > 好的，根据这个思路来优化 skill。 /ensemble /skill-optimize
 
 **Decision.** The owner approved [recovering unfinished work without human intervention](../.agents/skills/conductor/references/cli-dispatch.md#rules-for-every-cli) under [D-0006](#d-0006-conductor-corrects-cli-setup-before-fallback). An optional sandbox is not a condition of success. A retry without it must already be authorized and preserve all required restrictions.
+
+## D-0008. `codex-harness` is retired
+
+```yaml
+id: D-0008
+title: codex-harness is retired without a successor
+status: current
+date: 2026-12-28
+decided_by: repository owner
+scope: the skill collection and its installation instructions
+effective_when: on approval
+supersedes: none
+applied_in: README.md, skill table
+```
+
+**Approval basis.**
+> 好的，一个小任务：删除 codex-harness 和 cursor-harness 在本机和 agent-skills 仓库，它们过时了。
+
+The owner said this on 2026-12-28. `cursor-harness` had already been retired by [D-0004](#d-0004-cursor-harness-is-retired).
+
+**Decision.** `codex-harness` no longer ships, and no skill replaces it. Do not restore it or add a skill under that name without a new record. If you installed an individual link to it, remove only that symlink.
