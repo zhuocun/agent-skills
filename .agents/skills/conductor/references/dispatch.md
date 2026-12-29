@@ -88,16 +88,24 @@ Route each reviewer and verifier (see **Reviewer** in `SKILL.md`), and each subt
 
 ## Tiers and model IDs
 
-**Tiers.** Delegated work runs on the top tier: each provider's standard full-capability line, including its newer versions and any successor the provider presents as replacing it at the same place in its lineup. Today that line is Opus on Anthropic, Sol on OpenAI and Gemini Neon on Google. The rule covers sidecar explorers too: read-only scouts probing in parallel, off the integration path. Place every model a provider offers, whatever its brand, against that line by the provider's own model list and description. Delegated work may not use:
+**Tiers.** Delegated work runs on the top tier: each provider's standard full-capability line, including its newer versions and any successor the provider presents as replacing it at the same place in its lineup. The rule covers sidecar explorers too: read-only scouts probing in parallel, off the integration path. Place every model a provider offers, whatever its brand, against that line by the provider's own model list and description. Delegated work may not use:
 
-- **Too-cheap edge**: every model below the line, such as `*-mini`, `*-haiku`-class, Sonnet-class, GPT Luna, Gemini Hydrogen and Gemini Flash today.
-- **Too-expensive edge**: every tier above the line, whose cost outruns its marginal value for delegated work, such as Fable on Anthropic, Astra on OpenAI and Gemini Carbon on Google today. A delegated role may be as strong as the orchestrator but is capped at the top tier, so this edge stays forbidden even when the orchestrator runs on it.
+- **Too-cheap edge**: every model below the line, a smaller, lighter or cheaper variant of it included.
+- **Too-expensive edge**: every tier above the line, whose cost outruns its marginal value for delegated work. A delegated role may be as strong as the orchestrator but is capped at the top tier, so this edge stays forbidden even when the orchestrator runs on it.
 - **Unclear or superseded**: any model whose place stays unclear, or that the provider presents as superseded.
 
 Two roles are exceptions:
 
 - **Advisor**: **Advisor model** in `advisor.md` sets its model, and the top-tier cap does not apply.
-- **A/B test runs**: they use the provider's lowest-tier line, the cheapest general-purpose line of its current model generation, such as Claude Haiku, GPT Luna and Gemini Hydrogen today. The too-cheap edge does not apply to that line.
+- **A/B test runs**: they use the provider's lowest-tier line, the cheapest general-purpose line of its current model generation. The too-cheap edge does not apply to that line.
+
+**Example lineup.** This table illustrates how the definitions place some model lines. The definitions decide: when a provider's current model list or description places a line differently, replaces it or adds one, follow the provider.
+
+| Provider | Too-expensive edge | Top tier | Too-cheap edge, lowest tier last |
+|---|---|---|---|
+| Anthropic | Claude Fable | Claude Opus | Claude Sonnet, Claude Haiku |
+| OpenAI | GPT Astra | GPT Sol | GPT Terra, GPT Luna |
+| Google | Gemini Carbon | Gemini Neon | Gemini Helium, Gemini Hydrogen |
 
 **Model ID.** Use the newest eligible version of the selected model line, read from the chosen source's own model list, never an ID remembered from earlier work or training. Use an alias that resolves to the latest version only when it cannot land on a forbidden tier; otherwise pin the full ID from the list. Never use a bare family alias such as `gpt`: it does not guarantee the required tier, effort or speed.
 
@@ -123,11 +131,11 @@ Select each delegated role's families, source, version, effort and route by thes
 
 ## Speed modes
 
-Standard, Fast and Ultrafast are serving-speed tiers of the same model, in increasing order of speed and cost where the source offers them. Fast and Ultrafast use a variant ID, a service tier or a settings switch, and depend on the model, source, host and account for availability. These modes change serving speed only, never the required model, family, source, effort, review independence or evidence obligations. The `ultra` reasoning effort is separate from Ultrafast serving. Fast and Ultrafast require explicit user opt-in as **Speed modes are off by default** in `SKILL.md` directs; once any speed instruction is active, or where a host might inherit an accelerated tier, these rules govern every role, including roles assigned Standard.
+Standard, Fast and Ultrafast are serving-speed tiers of the same model, in increasing order of speed and cost where the source offers them. Sources name these tiers differently: Ultra Fast and Plaid, for example, are other names for Ultrafast. Treat equivalent names as the same tier everywhere, a user's instruction included, and place a name you do not recognize by what the source currently documents it to request. Fast and Ultrafast use a variant ID, a service tier or a settings switch, and depend on the model, source, host and account for availability. These modes change serving speed only, never the required model, family, source, effort, review independence or evidence obligations. The `ultra` reasoning effort is separate from Ultrafast serving. Fast and Ultrafast require explicit user opt-in as **Speed modes are off by default** in `SKILL.md` directs; once any speed instruction is active, or where a host might inherit an accelerated tier, these rules govern every role, including roles assigned Standard.
 
 - **Scope.** An instruction enabling either mode names the mode and a scope: one model ("use Ultrafast for <model> for this task"), a set of models ("use Fast for all GPT models", or for one family or provider), every model where a source offers it ("use Ultrafast for all models as long as it's available"), or one product mode on a mode-only route (see **Mapping to dispatch fields**). A request with none of these scopes, such as "use Ultrafast for this task", changes no speed instruction: ask the user once which scope they mean, giving those forms as examples.
 - **Persistence and precedence.** Each speed instruction, one that turns a mode off included, stays in force for its scope across later tasks in the session until its own bound, such as "for this task", ends. For overlapping scopes, the most recent applicable instruction still in force selects the mode, whatever its scope's breadth; an instruction that turns a mode off selects Standard.
-- **Matching and availability.** A model with no applicable speed instruction runs at Standard. Request exactly the selected mode where the chosen source supports it. If that mode is unavailable, request Standard and report the unavailable mode; use another accelerated mode only when the user explicitly authorizes that alternative for the same scope. Never automatically upgrade Fast to Ultrafast, infer a Fast fallback from Ultrafast, or switch model, family or source to obtain a speed tier.
+- **Matching and availability.** A model with no applicable speed instruction runs at Standard. Request exactly the selected mode where the chosen source supports it. Before requesting an accelerated mode, establish its control and that the source serves the mode for the selected model through the effective account, provider and settings. A live record that lists the model's modes, such as a catalog, API or model selector, settles what the source serves, and a mode it omits is unavailable. Only where no such record exists, accept current documentation that covers the model, account type and provider, or the user's statement that the source serves the mode for that model; if the two conflict, the mode is unavailable. A request for the mode, a model list in tool help or an accepted control is not evidence of support, because a list can be out of date and a control can request a slower mode without a warning. If the mode is unavailable or its support cannot be established, request Standard and report the unavailable mode; use another accelerated mode only when the user explicitly authorizes that alternative for the same scope. Never automatically upgrade Fast to Ultrafast, infer a Fast fallback from Ultrafast, or switch model, family or source to obtain a speed tier.
 - **Carrying the request.** Establish the requested tier, Standard included, through an explicit control, a documented request contract or verified inheritance. Neither a catalog entry nor the model and effort alone establish the request. If no route on the selected source can establish an authorized tier, report the limitation instead of silently accepting an inherited tier. For CLI controls, follow **Speed** and the source's section in `cli-dispatch.md`.
 
 ## Agent sources
@@ -170,7 +178,7 @@ After the run, check both and inspect available run evidence for the serving mod
 Keep these restrictions when assessing eligibility:
 
 - Claude Code's `Workflow` requires separate opt-in, even for one agent. The user opts in for the session by invoking or naming this skill, requesting delegated agents or a workflow, or enabling ultracode. Automatic skill loading does not count. Use `claude -p` for Fast or for Standard under a Fast parent.
-- Exclude Devin's default launcher that inherits the parent's model without independent speed control. For Amp reviewers and verifiers running code, require the isolation in **Reviewers running code** in `cli-dispatch.md`.
+- Exclude any Devin launcher that inherits the parent's model without independent speed control. For Amp reviewers and verifiers running code, require the isolation in **Reviewers running code** in `cli-dispatch.md`.
 
 **Leaf delegates.** Apply these controls only when the assignment requires a leaf under **In every brief** in `SKILL.md`. For a CLI, enforce the source's leaf controls in `cli-dispatch.md`. For native delegation, disable delegation and workflow tools on Claude Code and, where supported, Antigravity. On Grok Build, TRAE CLI and Amp, verify that the agent has neither direct nor indirect access to those native tools, including through deferred tools on Amp. Otherwise use another eligible route.
 
@@ -189,7 +197,7 @@ Give every CLI reviewer or verifier that runs code the disposable workspace **Re
 Fill the slots when you first write an agent's role line under **Role line** in `SKILL.md`, with what the dispatch carried or, before the call, with what the prepared call carries. Report confirmed differences in model, variant, effort or serving tier separately from the role line.
 
 - **Role**: a short label for what the agent does, `Advisor` for an advisor.
-- **Model**: the model's name with its version, not its ID or an alias. For a dispatch that carried a mode instead of a model, the product name and the mode, such as "Devin Normal", with no separate speed slot when the mode carried the speed request.
+- **Model**: the model's name with its version, not its ID or an alias. For a dispatch that carried a mode instead of a model, the product name and the mode, "<product> <mode>", with no separate speed slot when the mode carried the speed request.
 - **Effort**: the level the dispatch carries, an explicit override included, written Low, Medium, High, xHigh, Max or Ultra. If a known cap lowers that level when you first write the role line, show the effective level. Left out when the dispatch carries no effort.
 - **Fast or Ultrafast**: the mode the dispatch requested for that agent; left out for Standard or an unestablished request.
 - **Route**: left out when the call goes through the host's own native delegation, whatever the host calls it; otherwise, for a headless command line, "<source> CLI", or "<source>" alone when the source's name already ends in "CLI", such as "TRAE CLI"; for any other interface, the product name plus the kind of interface; never a command, flag or internal tool identifier.
@@ -197,7 +205,7 @@ Fill the slots when you first write an agent's role line under **Role line** in 
   - "fallback model": the agent's family is outside the row's original choices, and at least one original choice had a source present but did not qualify under step 2 of **Selecting who runs a role** for that dispatch. The original choices are the first choice on a single-family row and the first two choices on a two-family row.
   - "Fast unavailable" or "Ultrafast unavailable": the selected mode could not be requested for that agent on the source carrying it.
 
-For example: "Reviewer: <model> xHigh via <source> CLI", "Reviewer: <model> High (fallback model)", "Designer: <model> High", "Researcher: Devin Normal via Devin child session".
+For example: "Reviewer: <model> xHigh via <source> CLI", "Reviewer: <model> High (fallback model)", "Designer: <model> High", "Researcher: <product> <mode> via <product> child session".
 
 ## Dispatch check
 
