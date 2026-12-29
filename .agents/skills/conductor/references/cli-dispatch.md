@@ -297,25 +297,21 @@ before relying on a sandbox mode.
   `turn_context` where available: on an observed build, global `-a never`
   left `on-request` in effect, while the override in **Invocation** applied
   to both new and resumed turns. Do not require the retired `--full-auto` flag.
-- **Speed selection**: keep the same model ID. Where the installed build and
-  selected provider support them, request Fast per run with `--service-tier fast
-  -c features.fast_mode=true`, Ultrafast with `--service-tier ultrafast -c
-  features.ultrafast_mode=true`, and Standard with `--service-tier default`. On
-  a resumed run, or on a build without that flag, set the `service_tier` key to
-  the same value with `-c`. The [speed
+- **Speed selection**: keep the same model ID, and name the tier on every new
+  and resumed run, because an omitted tier can inherit Project Fast. Pass
+  `--service-tier fast -c features.fast_mode=true` for Fast, `--service-tier
+  ultrafast -c features.ultrafast_mode=true` for Ultrafast and `--service-tier
+  default` for Standard. Where the command lacks that flag, as `codex exec
+  resume` does on observed builds, set the `service_tier` key to the same value
+  with `-c`. Each feature key gates only its own mode. Check the model's
+  advertised tiers in the live catalog, then the effective settings, profiles,
+  feature gates and managed restrictions. The [speed
   reference](https://learn.chatgpt.com/docs/agent-configuration/speed) and the
   [API Ultrafast
   reference](https://developers.openai.com/api/docs/guides/ultrafast-mode)
-  describe current support for the accelerated tiers. Neither overrides the live
-  catalog or the effective settings. `features.fast_mode` and
-  `features.ultrafast_mode` gate their own modes independently; do not use the
-  `ultra` effort to select Ultrafast. If the supported interface differs, use
-  its verified equivalent; without one, apply **Speed modes** in `dispatch.md`.
-  Do not substitute `flex`. Check effective settings, profiles, feature gates,
-  managed restrictions and the model's advertised tiers; explicitly select the
-  required tier on new and resumed runs. Do not rely on interactive `/fast`
-  storage or TUI defaults to configure exec. An omitted service tier can inherit
-  Project Fast.
+  describe current support, but neither overrides those checks. Do not
+  substitute `flex`, use the `ultra` effort to select Ultrafast, or rely on
+  interactive `/fast` storage or TUI defaults to configure exec.
 - **Output and verification**: `--json` emits JSONL on stdout. Capture stderr
   and read the final message from `-o`/`--output-last-message`.
   `--output-schema <file>` requests a final answer matching a JSON Schema.
@@ -380,16 +376,15 @@ configuration the CLI discovers for a directory.
   level. When that procedure leaves effort unset, pass neither `--effort` nor an
   ID that carries a level.
 - **Speed selection**: speed is a setting of the model, and a saved model
-  setting can apply to a bare ID. Carry the speed request, Standard in place of
-  an unavailable tier included, in the `-m` argument on every run, as a bracket
-  setting on the base ID, such as `-m '<model-id>[fast=false]'` for Standard,
-  quoted for the shell, or as one listed flat ID that names the speed, such as
-  one ending in `-high-fast`. An observed run accepted the bracket form together
-  with `--effort`. Models from a custom endpoint have no flat IDs. Do not strip
-  a `-fast` suffix to derive a Standard ID that the build does not list. Where
-  no form that carries the speed request is confirmed for the selected model,
-  check the installed build; if none exists, apply **Carrying the request** in
-  `dispatch.md`.
+  setting can apply to a bare ID, so name the tier, Standard included, in the
+  `-m` argument on every run. Use a form confirmed for the selected model on the
+  installed build, such as a bracket setting on the base ID (`-m
+  '<model-id>[fast=false]'` for Standard, quoted for the shell) or a listed flat
+  ID that names the speed (for example, one ending in `-high-fast`). An observed
+  run accepted the bracket form together with `--effort`. Models from a custom
+  endpoint have no flat IDs. Do not strip a `-fast` suffix to derive a Standard
+  ID that the build does not list. When no such form is confirmed, apply **Speed
+  modes** in `dispatch.md`.
 - **Resume**: resume rework as **Rework** directs, never with `-c`, which
   continues the newest session in the folder. A resumed session restores its
   saved sandbox profile and accepts only the same explicit `--sandbox`, except
@@ -739,16 +734,11 @@ loads only in a trusted directory. `--ignore-user-config` skips the base user
   `collaboration__interrupt_agent` and `collaboration__list_agents`. The
   leaf's brief prohibits every delegation route, including the collaboration
   tools, workflows, schedule tools, skills and external CLIs.
-- **Speed selection**: establish the authorized tier for the effective fresh or
-  resumed invocation before dispatch. Read the selected model's `service_tiers`
-  and `additional_speed_tiers` in the metadata that **Model** retrieves; empty
-  lists show no accelerated tier. The CLI can accept a `-c service_tier=...`
-  override without a startup warning, so acceptance does not establish a tier.
-  After the run, verify applied settings against the per-turn records that
-  **Output and verification** names. Where no verified accelerated control
-  exists, treat Fast and Ultrafast as unavailable and run Standard per
-  **Matching and availability** in `dispatch.md`; when Standard cannot be
-  established either, apply **Carrying the request** there.
+- **Speed selection**: read the selected model's `service_tiers` and
+  `additional_speed_tiers` in the metadata that **Model** retrieves; empty lists
+  show no accelerated tier. A `-c service_tier=...` override can start without a
+  warning whether or not it takes effect, so after the run compare the requested
+  tier with the per-turn records that **Output and verification** names.
 - **Resume**: resume rework with `trae-cli -a never exec -C <dir> -s <mode>
   resume --json -o <file> -m <model-id> -c model_reasoning_effort=<level>
   <leaf-flags> <THREAD_ID> - < issues.md`. Repeat the original profile and
@@ -883,40 +873,38 @@ the run.
   `amp.tools.enable` allowlist without them. The leaf's brief prohibits every
   delegation route, including `Task`, thread tools, plugin tools, skills and
   external CLIs.
-- **Speed selection**: before requesting an accelerated tier on any Amp route,
-  verify that the selected model, the inference connection and the workspace
-  support it, and apply **Matching and availability** in `dispatch.md` when
-  support cannot be established. Request Fast with `--fast` (alias `--features
-  fast`), and Ultrafast with the `--features` value that Amp currently documents
-  for it. On a model without Ultrafast, that value can request Fast instead, so
-  pass it only after establishing support. Request Standard by omitting both
-  flags. A workspace can set a model to start new threads at Fast, so a run
-  without either flag is Standard only when its export shows no accelerated
-  feature; when it shows one for a role assigned Standard, apply **Carrying the
-  request** in `dispatch.md`. Check the selected entry's `fast` field: on a
-  model with `fast: false`, `--fast` can run at Standard without a warning, so
-  treat Fast as unavailable there. After the run, check the requested tier and
-  the available serving evidence with `amp threads export <thread-id>`:
-  `meta.features` records the request, and an assistant message whose
-  `usage.features` holds `fast-not-served` ran without Fast. An absent
-  `fast-not-served` marker does not establish Fast or Ultrafast service. Do not
-  use the stream's `usage.service_tier` as evidence of an accelerated tier.
-- **Resume**: resume rework with `amp threads continue <thread-id> -x
-  "<issues>" --stream-json < /dev/null`, or with the issues redirected to
-  stdin in place of the argument. Launch it from the original runtime and
-  workspace, reuse the original settings override, and apply **Permissions**
-  to the resumed invocation, including `--plugin-ready-timeout` where the
-  policy requires it. Take the thread ID from `session_id` in the original run's
-  `--stream-json` output, never `--last`, which continues the last thread in
-  the checkout. `threads continue` refuses an archived thread, and `amp -x`
-  archives its thread by default, so pass `--no-archive-after-execute` on any
-  run that may need rework, or unarchive the thread with `amp threads archive
-  <thread-id> --unarchive`. A continued thread keeps its saved model and
-  effort and rejects `--model` and `--effort`, so continue without them.
-  Before continuing, confirm with `amp threads export` that the saved model
-  and effort match the original dispatch, and establish that the resumed turn
-  will carry the authorized speed request; if any of these checks fails,
-  dispatch fresh as **Rework** directs. After the turn, check its assistant messages as **Speed
+- **Speed selection**: the live record of a model's speeds is the **Speed**
+  control in Amp's model selector, or the `speeds` list that Amp's external API
+  returns for each model to an authorized access token. The `fast` field of `amp
+  models --json` is not such a record: an observed catalog gave `fast: false`
+  for every model, including one whose thread recorded Fast turns. The inference
+  connection and workspace policy can also rule out an accelerated tier. Request
+  Fast with `--fast` (alias `--features fast`), and Ultrafast with the
+  `--features` value that Amp currently documents for it. Both apply only to new
+  threads. No flag requests Standard: a new thread without a speed flag takes
+  the start speed that Amp's current documentation and the workspace's settings
+  give. After the run, read `usage.features` on the turn's assistant messages in
+  `amp threads export <thread-id>`: it records an accelerated request, and
+  `fast-not-served` there shows that the message ran without Fast. The absence
+  of that marker does not establish accelerated service, and neither does the
+  stream's `usage.service_tier`.
+- **Resume**: resume rework with `amp threads continue <thread-id> -x "<issues>"
+  --stream-json < /dev/null`, or with the issues redirected to stdin in place of
+  the argument. Launch it from the original runtime and workspace, reuse the
+  original settings override, and apply **Permissions** to the resumed
+  invocation, including `--plugin-ready-timeout` where the policy requires it.
+  Take the thread ID from `session_id` in the original run's `--stream-json`
+  output, never `--last`, which continues the last thread in the checkout.
+  `threads continue` refuses an archived thread, and `amp -x` archives its
+  thread by default, so pass `--no-archive-after-execute` on any run that may
+  need rework, or unarchive the thread with `amp threads archive <thread-id>
+  --unarchive`. A continued thread keeps its saved model and effort and rejects
+  `--model` and `--effort`, so continue without them. Before continuing, confirm
+  with `amp threads export` that the saved model and effort match the original
+  dispatch, and that `meta.features`, the thread's saved features, holds the
+  authorized accelerated tier, or no accelerated tier for Standard. On a match,
+  the continued turn inherits that speed; on a mismatch, dispatch fresh as
+  **Rework** directs. After the turn, check its assistant messages as **Speed
   selection** directs. Verify model and effort from the export, because the
   observed resume's `init` `agent_mode` did not name the model.
 - **Output and verification**: `--stream-json` emits JSONL once the turn
