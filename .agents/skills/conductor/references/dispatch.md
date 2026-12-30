@@ -151,14 +151,15 @@ The source supplies the model. The route determines how you dispatch the agent. 
 | Antigravity | `agy -p` |
 | TRAE CLI | `trae-cli exec` |
 | Amp | `amp -x` |
+| Factory Droid | `droid exec` |
 
 **Source order.** Each family checks its sources in this order (see **Selecting who runs a role**):
 
-- **Claude-family models**: Claude Code → Grok Build → Devin → Antigravity → Amp.
-- **GPT-family models**: Codex → Devin → TRAE CLI → Amp.
-- **Gemini-family models**: Antigravity → Grok Build → Devin → Amp.
+- **Claude-family models**: Claude Code → Grok Build → Devin → Antigravity → Amp → Factory Droid.
+- **GPT-family models**: Codex → Devin → TRAE CLI → Amp → Factory Droid.
+- **Gemini-family models**: Antigravity → Grok Build → Devin → Amp → Factory Droid.
 
-**Route order.** A source's place in **Source order** ranks all its routes. Within the selected source, use **Native delegation** if it can carry the assignment; otherwise use that source's eligible CLI. A host tool never promotes its source.
+**Route order.** A source's place in **Source order** ranks all its routes. Use only the CLI for Factory Droid. For other sources, use **Native delegation** if it can carry the assignment; otherwise use that source's eligible CLI. A host tool never promotes its source.
 
 **Mode-only routes.** A mode-only route lets the caller pick a product mode that bundles model, effort and speed, but not a model or an effort; Devin child sessions are one. It is never a source's native delegation. For an advisor, **Advisor model** in `advisor.md` says when one runs; for any other role, step 4 of **Selecting who runs a role** does.
 

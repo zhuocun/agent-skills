@@ -31,6 +31,7 @@ assignment into a different shell unchanged.
 - [Antigravity: `agy -p`](#antigravity-agy--p)
 - [TRAE CLI: `trae-cli exec`](#trae-cli-trae-cli-exec)
 - [Amp: `amp -x`](#amp-amp--x)
+- [Factory Droid: `droid exec`](#factory-droid-droid-exec)
 
 ## Rules for every CLI
 
@@ -141,7 +142,7 @@ assignment into a different shell unchanged.
   `-r <SESSION_ID>`; Antigravity uses
   `--conversation <conversation_id>` from JSON `.conversation_id` (or
   `stream-json` `init` `.conversation_id` / `result` `.result.conversation_id`);
-  TRAE CLI and Amp follow **Resume** in their respective sections.
+  TRAE CLI, Amp and Factory Droid follow **Resume** in their respective sections.
   Try print-mode resume once where supported. If the ID is missing, resume
   fails or ignores print mode, or the session cannot apply the settings, start fresh with
   the original brief, current artifact and outstanding issues.
@@ -935,3 +936,48 @@ the run.
   there, or step 5 of **Advisor model** in `advisor.md` for an advisor. Check
   a limit with no stated end again as **Skipped sources** in `dispatch.md`
   directs.
+
+## Factory Droid: `droid exec`
+
+Check the [headless reference](https://docs.factory.com/docs/droid-exec/overview)
+and `droid exec --help` for the installed build.
+
+- **Auth and catalog**: check `droid doctor --checks auth --json` and query
+  `droid.list_models` with empty params in a separate [JSON-RPC process](https://docs.factory.com/docs/droid-exec/stream-jsonrpc-reference)
+  (`droid exec --input-format stream-jsonrpc -o stream-jsonrpc`) under the
+  dispatch's account and settings. Use the response's `result.models`, not
+  the model list in help, which can omit available versions. Run the assignment
+  separately: JSON-RPC takes session settings from requests and can ignore
+  the dispatch flags below.
+- **Model, effort and speed**: pin the full `id` of an enabled, concrete entry
+  for the selected version, provider and speed. Match speed by the catalog
+  label, never by constructing an ID. Exclude `disabledReasoningEfforts` from
+  `supportedReasoningEfforts` before selecting `-r`. For a custom provider,
+  verify its model mapping and effort control separately; do not assume `-r`
+  applies.
+- **Invocation**: `droid exec --cwd <dir> -m <id> -r <level> -o stream-json
+  <access-options> "<prompt>" < /dev/null`. Omit `-r <level>` when effort
+  is unset. For a long brief, replace the prompt argument with `-f <file>`.
+- **Permissions**: for `<access-options>`, omit `--auto` for read-only work.
+  Use `--auto low` for ordinary file edits or `--auto medium` for authorized
+  builds and tests. Neither `--auto` nor `--cwd` isolates the workspace.
+  For **Reviewers running code**, enforce the shared-tree write restriction
+  outside Droid. An effective `ask` can stop even `--auto high`. On a tool
+  denial (`permission_denied`), follow **Rework**.
+- **Leaf**: omit `--mission` and include `--only-tools <ids>` for the tools
+  the assignment needs. Inspect `currentlyAllowed` with `--list-tools -o json`
+  using the dispatch's `--cwd`, settings, model, autonomy and `--only-tools`
+  list. The `init` tool list can include unavailable tools. Verify that no
+  delegation or workflow tool is available directly or through `Script`;
+  if you cannot establish this, use another eligible route. The brief must
+  still prohibit delegation through the shell.
+- **Resume**: add `-s <session_id>` from the original stream to the same
+  invocation under **Rework**. In `droid exec`, `-r` sets effort.
+- **Output and verification**: check `model`, `reasoning_effort` and `cwd` on
+  `system` `init`. Require a terminal `completion` with `completion_reason`
+  `completed` and the requested answer in `finalText`. An `error` event can
+  carry the only failure notice. Inspect `tool_result` and `tool_call_counts`
+  even on completion: a failed `Script` can leave the counts empty, and a
+  successful one can wrap a failed call. Check the required result itself.
+  Compare `usage.by_model` with the selected ID and check `child_usage` for
+  unexpected delegation. Usage records do not prove the serving speed.
