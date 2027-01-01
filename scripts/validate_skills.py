@@ -3,10 +3,10 @@
 
 This script is the canonical definition of the checks it enforces. The
 authoring rules behind them are stated in the skill-optimize skill
-(.agents/skills/skill-optimize/SKILL.md, pass 2), and its
-references/repository-workflow.md summarizes these checks. Rules those texts
-describe only loosely (a dense description, a one-paragraph role statement, a
-priority order, numbered passes) are deliberately not enforced.
+(.agents/skills/skill-optimize/SKILL.md, pass 2). The Validation section
+of AGENTS.md summarizes these checks. The validator deliberately leaves
+qualitative rules (a dense description, a one-paragraph role statement,
+a priority order, numbered passes) to review.
 
 Usage:
     python3 scripts/validate_skills.py [--root PATH]
