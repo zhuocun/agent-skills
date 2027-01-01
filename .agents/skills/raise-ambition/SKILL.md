@@ -30,14 +30,14 @@ Read the request, applicable instructions and prior work. Identify the deliverab
 **Effort level.** Before using section 2, choose the lowest level that fits the request, its size and the consequences and uncertainty of an error. The level limits extra work and reporting. Keep all requirements, checks and disclosures in sections 3 and 4 at every level. Reply limits apply to your answer, analysis or findings, not to the requested artifact, even inline. The user's explicit budget, deadline, format or requested depth overrides these ceilings.
 
 - **Direct.** For a question needing only an answer or a small mechanical change checkable against the request, use this level only if errors are cheap to detect and fix. Do the work and its checks. Skip section 2, plans, briefs, method sections and project records. Give the answer or result, then any contradiction or limit found.
-- **Standard.** For other bounded work outside **Consequential**, use section 2 where it changes a decision. Use a brief if it coordinates work and update an existing project record if work continues across sessions. Add no deliverables. In a review, rank the findings that would change the work.
+- **Standard.** For other bounded work outside **Consequential**, use section 2 where it changes a decision. You may use a brief to coordinate work. Update an existing project record if work continues across sessions. Add no deliverables. In a review, rank the findings that would change the work.
 - **Consequential.** Use this level if an error in use would be costly or hard to reverse, or novel or complex work carries consequential uncertainty. It permits all four lenses, learning aims, a coordinating brief or plan and a project record.
 
 Raise the effort level only for an observable reason, such as a check exposing a wider failure. State that reason in the reply or project record.
 
-**Record the DoD.** Before execution or delegation, record the goal, deliverable, requirements, agreed criteria, constraints and permissions in an existing work item, brief or other suitable place. Create no artifact solely for this. For Direct work the request suffices if directly checkable.
+**Record the DoD.** Before execution or delegation, record the goal, deliverable, requirements, agreed criteria, constraints and permissions in an existing work item, brief or other suitable place. In the same record, specify each outcome's pass condition in use, what must not regress, all required checks and the evidence that would settle each claim. Create no artifact solely for this. For Direct work the request suffices if directly checkable.
 
-For each outcome, specify what would count as a pass in use, what evidence would settle it and what must not regress. Include all required checks. For measurements, give units, conditions and a baseline. For qualitative judgments, give observable criteria a reader or practitioner can apply.
+For measurements, give units, conditions and a baseline. For qualitative judgments, give observable criteria a reader or practitioner can apply.
 
 **Feasibility.** Support expectations with a verified comparable result or a measured baseline and a reason the method could improve it. Treat unsupported possibilities as hypotheses, never as achievable figures. If an assumed limit puts a check out of reach, identify a bounded way to test that limit. For novel or complex work with consequential uncertainty, set a learning aim: what must you find out to resolve that uncertainty?
 
@@ -67,7 +67,7 @@ Find the earliest small result you can test under **Outside checks**. Test it be
 
 Give each delegate or reviewer the relevant DoD conditions, constraints and checks, or an accessible reference, with enough context to apply them. Inspect actual outputs and raw feedback as work progresses. A plan or a successful tool call alone cannot establish the outcome.
 
-**Outside checks.** Choose evidence beyond your own judgment that distinguishes success from a plausible failure. Match the check and its pass condition to the claim. Use a reproducer, independent calculation, held-out observations, measurement, representative pilot or independent reader as appropriate. Test presumed limits and the assumptions most likely to invalidate the result.
+**Outside checks.** Choose evidence beyond the author's judgment that distinguishes success from a plausible failure. Match the check and its pass condition to the claim. Use a reproducer, independent calculation, held-out observations, measurement, representative pilot or independent reader as appropriate. Test presumed limits and the assumptions most likely to invalidate the result.
 
 Prefer existing authorized resources. If a required capability is missing, use an authorized alternative that meets the same requirements. If none qualifies, use the strongest available evidence and disclose what remains unverified and why. Weaker evidence cannot satisfy a required independent check.
 

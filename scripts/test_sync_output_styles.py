@@ -251,6 +251,15 @@ class TestSyncOutputStyles(unittest.TestCase):
             )
             self.assertEqual(compiled, EXPECTED_COMPILED_BODY)
 
+    def test_reference_soft_wraps_do_not_change_the_compiled_style(self) -> None:
+        wrapped = VALID_SKILL_MD.replace("before use", "before\nuse").replace(
+            "when writing in English.", "when writing in English, e.g.\n  for a status update.", 1
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = build_fixture_repo(Path(tmp), skill_md=wrapped)
+            code, _, err = run_sync_cli(["--root", str(root), "--check"])
+            self.assertEqual(code, 0, err)
+
     def test_compile_preserves_trailing_blank_line_parity(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = build_fixture_repo(Path(tmp), skill_md=VALID_SKILL_MD + "\n")
@@ -714,6 +723,8 @@ class TestFailClosedAnchorsAndSentinel(unittest.TestCase):
         )
         extra_bullet = VALID_SKILL_MD.replace("## Failure modes", f"- {extra_link}\n\n## Failure modes")
         shared_bullet = VALID_SKILL_MD.replace("asd-ste100.md):", f"asd-ste100.md) and {extra_link}:")
+        extra_rule = VALID_SKILL_MD.replace("after compaction.", "after compaction. Report every timeout.")
+        extra_policy = VALID_SKILL_MD.replace("in English.", "in English.\n  Report every timeout.")
         for label, bad_skill, pattern in (
             ("unindented extra h2", intervening, "immediately precede"),
             ("indented extra h2", indented_intervening, "immediately precede"),
@@ -721,6 +732,8 @@ class TestFailClosedAnchorsAndSentinel(unittest.TestCase):
             ("pointer in place of read rule", missing_rule, "asd-ste100.md"),
             ("uncompiled reference", extra_bullet, "asd-ste100.md"),
             ("two pointers on one line", shared_bullet, "asd-ste100.md"),
+            ("extra rule after read instruction", extra_rule, "asd-ste100.md"),
+            ("extra policy after pointer", extra_policy, "asd-ste100.md"),
             ("wrong reference", VALID_SKILL_MD.replace("asd-ste100.md", "other.md"), "asd-ste100.md"),
         ):
             with self.subTest(case=label):
