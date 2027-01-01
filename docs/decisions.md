@@ -13,6 +13,7 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0007](#d-0007-conductor-retries-work-blocked-by-an-optional-sandbox) | `conductor` retries work blocked by an optional sandbox | current |
 | [D-0008](#d-0008-codex-harness-is-retired) | `codex-harness` is retired | current |
 | [D-0009](#d-0009-repository-workflow-in-agentsmd) | Repository workflow in `AGENTS.md`; consumer copies still track `main` and record their source commit | current |
+| [D-0010](#d-0010-explicit-invocation-of-agent-loop-transfers-queue-ownership) | Explicit invocation of `agent-loop` transfers queue ownership | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -192,3 +193,24 @@ applied_in: AGENTS.md, Repository workflow
 > 删除 repository-workflow，将它移动到 agent-skills 的 Agents.md。
 
 **Decision.** The root `AGENTS.md` in `agent-skills` holds the [repository workflow](../AGENTS.md#repository-workflow) outside the portable `skill-optimize` skill. This move preserves the [distribution rules](../AGENTS.md#canonical-files-and-distribution) approved in [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit): `agent` and `pulse` track canonical `main`, and each sync commit must record `zhuocun/agent-skills@<full sha>`.
+
+## D-0010. Explicit invocation of `agent-loop` transfers queue ownership
+
+```yaml
+id: D-0010
+title: Explicit invocation of agent-loop transfers queue ownership
+status: current
+date: 2027-01-01
+decided_by: repository owner
+scope: .agents/skills/agent-loop/
+grantee: the session in which the user invokes the skill
+allowed_actions: take ownership of the target queue
+effective_when: on approval
+supersedes: none
+applied_in: .agents/skills/agent-loop/SKILL.md, Standing rules, Ownership
+```
+
+**Approval basis.**
+> 用户主动引用 skill 则意味着接管队列。
+
+**Decision.** The owner approved [queue takeover on explicit invocation](../.agents/skills/agent-loop/SKILL.md#standing-rules) without a separate confirmation. This authorizes the transfer of ownership only.
