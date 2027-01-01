@@ -1,0 +1,4 @@
+interface:
+  display_name: "Privacy Protection"
+  short_description: "Audit device, agent, browser and account privacy"
+  default_prompt: "Use $privacy-protection to audit my machine for privacy risks and recommend changes that preserve my workflows. Do not change settings."
