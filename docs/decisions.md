@@ -6,12 +6,13 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | --- | --- | --- |
 | [D-0001](#d-0001-ensemble-may-name-its-member-skills) | `ensemble` may name its member skills | current |
 | [D-0002](#d-0002-clean-document-is-retired-into-document-editor) | `clean-document` is retired into `document-editor` | current |
-| [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit) | Consumer copies track `main` and record their source commit | current |
+| [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit) | Consumer copies track `main` and record their source commit | superseded by [D-0009](#d-0009-repository-workflow-in-agentsmd) |
 | [D-0004](#d-0004-cursor-harness-is-retired) | `cursor-harness` is retired | current |
 | [D-0005](#d-0005-conductor-requires-always-proceed-for-headless-antigravity-dispatches) | `conductor` requires `always-proceed` for headless Antigravity dispatches | current |
 | [D-0006](#d-0006-conductor-corrects-cli-setup-before-fallback) | `conductor` corrects CLI setup before fallback | current |
 | [D-0007](#d-0007-conductor-retries-work-blocked-by-an-optional-sandbox) | `conductor` retries work blocked by an optional sandbox | current |
 | [D-0008](#d-0008-codex-harness-is-retired) | `codex-harness` is retired | current |
+| [D-0009](#d-0009-repository-workflow-in-agentsmd) | Repository workflow in `AGENTS.md`; consumer copies still track `main` and record their source commit | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -54,7 +55,7 @@ applied_in: README.md, Local use
 ```yaml
 id: D-0003
 title: agent and pulse copies track agent-skills main, and each sync commit records the canonical commit it copies
-status: current
+status: superseded by D-0009
 date: 2026-11-29
 decided_by: repository owner
 scope: the copies of skills in the agent and pulse repositories, and the procedure that syncs them
@@ -62,6 +63,8 @@ effective_when: on approval
 supersedes: none
 applied_in: .agents/skills/skill-optimize/references/repository-workflow.md, Canonical files and distribution
 ```
+
+Superseded by [D-0009](#d-0009-repository-workflow-in-agentsmd).
 
 **Approval basis.**
 > Optimize the agent-skills repo to meet all the standards
@@ -170,3 +173,22 @@ applied_in: README.md, skill table
 The owner said this on 2026-12-28. `cursor-harness` had already been retired by [D-0004](#d-0004-cursor-harness-is-retired).
 
 **Decision.** `codex-harness` no longer ships, and no skill replaces it. Do not restore it or add a skill under that name without a new record. If you installed an individual link to it, remove only that symlink.
+
+## D-0009. Repository workflow in `AGENTS.md`
+
+```yaml
+id: D-0009
+title: The repository workflow belongs in the root AGENTS.md of agent-skills
+status: current
+date: 2027-01-01
+decided_by: repository owner
+scope: skill maintenance in agent-skills and distribution to agent and pulse
+effective_when: on approval
+supersedes: D-0003
+applied_in: AGENTS.md, Repository workflow
+```
+
+**Approval basis.**
+> 删除 repository-workflow，将它移动到 agent-skills 的 Agents.md。
+
+**Decision.** The root `AGENTS.md` in `agent-skills` holds the [repository workflow](../AGENTS.md#repository-workflow) outside the portable `skill-optimize` skill. This move preserves the [distribution rules](../AGENTS.md#canonical-files-and-distribution) approved in [D-0003](#d-0003-consumer-copies-track-main-and-record-their-source-commit): `agent` and `pulse` track canonical `main`, and each sync commit must record `zhuocun/agent-skills@<full sha>`.
