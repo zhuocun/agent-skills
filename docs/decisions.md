@@ -14,6 +14,7 @@ The owner's standing rulings for this repository, one numbered section each. A r
 | [D-0008](#d-0008-codex-harness-is-retired) | `codex-harness` is retired | current |
 | [D-0009](#d-0009-repository-workflow-in-agentsmd) | Repository workflow in `AGENTS.md`; consumer copies still track `main` and record their source commit | current |
 | [D-0010](#d-0010-explicit-invocation-of-agent-loop-transfers-queue-ownership) | Explicit invocation of `agent-loop` transfers queue ownership | current |
+| [D-0011](#d-0011-communicate-assumes-competence-never-task-context) | `communicate` assumes competence, never task context | current |
 
 ## D-0001. `ensemble` may name its member skills
 
@@ -214,3 +215,26 @@ applied_in: .agents/skills/agent-loop/SKILL.md, Standing rules, Ownership
 > 用户主动引用 skill 则意味着接管队列。
 
 **Decision.** The owner approved [queue takeover on explicit invocation](../.agents/skills/agent-loop/SKILL.md#standing-rules) without a separate confirmation. This authorizes the transfer of ownership only.
+
+## D-0011. `communicate` assumes competence, never task context
+
+```yaml
+id: D-0011
+title: Each message in communicate must stand on its own for a capable reader with no task context
+status: current
+date: 2027-01-01
+decided_by: repository owner
+scope: every message to the user under communicate
+effective_when: on approval
+supersedes: none
+applied_in: .agents/skills/communicate/SKILL.md, Standing rules, and failure modes 3 and 4
+```
+
+**Approval basis.**
+> Assuming the reader followed the work 这个进一步加强为 不应该假设读者 followed the work，更不应该假设读者有关于任务的任何上下文（记得任务是什么、进度如何等等）。在修改之前先聊一下你的理解。
+>
+> 理解正确，按这个思路修改
+
+The owner approved this proposal: “Assume competence, never task context. Write for a capable reader who may remember nothing about the task, including having assigned it. Make each message independently understandable by supplying the context needed to understand its substance, significance and any action it requires.”
+
+**Decision.** The [reader assumption](../.agents/skills/communicate/SKILL.md#standing-rules) applies to every message, including progress updates and requests for decisions. [Provide only the context needed for that message](../.agents/skills/communicate/SKILL.md#3-assuming-shared-task-context).

@@ -44,15 +44,17 @@ This file governs how you write to the user.
 - **Reload after truncation.** If context holds no complete copy, read `SKILL.md` in full from `communicate`. A complete copy ends with `## Self-check` and its **ASD-STE100** item.
 - **Reply language.** Follow a loaded language skill where it applies.
 
-## The ten failure modes
+## Reference files
+
+Read each file in full before use and again after compaction.
+
+- [ASD-STE100 Simplified Technical English](references/asd-ste100.md): when writing in English.
+
+## Failure modes
 
 ### 1. Burying the answer
 
 - Open with the one-sentence answer.
-
-## ASD-STE100 Simplified Technical English
-
-When writing in English, read [ASD-STE100 Simplified Technical English](references/asd-ste100.md) in full before sending the message, and read it again after a compaction.
 
 ## Self-check
 
@@ -96,7 +98,7 @@ This file governs how you write to the user.
 - **Session persistence.** Stay active across tasks and compactions until turned off.
 - **Reply language.** Follow a loaded language skill where it applies.
 
-## The ten failure modes
+## Failure modes
 
 ### 1. Burying the answer
 
@@ -695,21 +697,31 @@ class TestFailClosedAnchorsAndSentinel(unittest.TestCase):
 
     def test_intervening_indented_section_or_reordered_standing_rules_raises(self) -> None:
         intervening = VALID_SKILL_MD.replace(
-            "## Self-check",
-            "## Extra section\n\nText.\n\n## Self-check",
+            "## Failure modes",
+            "## Extra section\n\nText.\n\n## Failure modes",
         )
         indented_intervening = VALID_SKILL_MD.replace(
-            "## Self-check",
-            "  ## Extra section\n\nText.\n\n## Self-check",
+            "## Failure modes",
+            "  ## Extra section\n\nText.\n\n## Failure modes",
         )
         nested_h3 = VALID_SKILL_MD.replace(
-            "## Self-check",
-            "### Nested heading\n\nText.\n\n## Self-check",
+            "## Failure modes",
+            "### Nested heading\n\nText.\n\n## Failure modes",
         )
+        extra_link = "[Extra](references/extra.md)"
+        missing_rule = VALID_SKILL_MD.replace(
+            "Read each file in full before use and again after compaction.", f"- {extra_link}"
+        )
+        extra_bullet = VALID_SKILL_MD.replace("## Failure modes", f"- {extra_link}\n\n## Failure modes")
+        shared_bullet = VALID_SKILL_MD.replace("asd-ste100.md):", f"asd-ste100.md) and {extra_link}:")
         for label, bad_skill, pattern in (
             ("unindented extra h2", intervening, "immediately precede"),
             ("indented extra h2", indented_intervening, "immediately precede"),
-            ("nested h3 inside STE", nested_h3, "unexpected heading"),
+            ("nested h3 inside references", nested_h3, "unexpected heading"),
+            ("pointer in place of read rule", missing_rule, "asd-ste100.md"),
+            ("uncompiled reference", extra_bullet, "asd-ste100.md"),
+            ("two pointers on one line", shared_bullet, "asd-ste100.md"),
+            ("wrong reference", VALID_SKILL_MD.replace("asd-ste100.md", "other.md"), "asd-ste100.md"),
         ):
             with self.subTest(case=label):
                 with tempfile.TemporaryDirectory() as tmp:
@@ -722,7 +734,7 @@ class TestFailClosedAnchorsAndSentinel(unittest.TestCase):
         # Standing rules appearing after Self-check must fail
         standing_after_self_check = (
             "---\nname: communicate\ndescription: Test.\n---\n\n# Communicate\n\nIntro.\n\n"
-            "## ASD-STE100 Simplified Technical English\n\nPointer.\n\n"
+            "## Reference files\n\nPointer.\n\n## Failure modes\n\n"
             "## Self-check\n\n"
             "- [ ] **Standing rules:** **Reload after truncation**, ok.\n"
             "- [ ] **ASD-STE100:** check.\n\n"

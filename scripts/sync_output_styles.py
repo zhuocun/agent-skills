@@ -41,6 +41,8 @@ SKILL_H1 = "# Communicate"
 BASELINE_H1 = "# Baseline"
 STE_REF_H1 = "# ASD-STE100 Simplified Technical English"
 STANDING_RULES_HEADING = "## Standing rules"
+REFERENCES_HEADING = "## Reference files"
+FAILURE_MODES_HEADING = "## Failure modes"
 STE_HEADING = "## ASD-STE100 Simplified Technical English"
 SELF_CHECK_HEADING = "## Self-check"
 CHECKS_HEADING = "## Checks"
@@ -390,19 +392,18 @@ def _compile_baseline_with_skill_body(communicate_dir: Path) -> tuple[str, str]:
     standing_pos, standing_start, standing_end = _section_range(
         lines, sections, STANDING_RULES_HEADING, "SKILL.md"
     )
-    ste_pos, ste_start, _ = _section_range(lines, sections, STE_HEADING, "SKILL.md")
-    sc_pos, sc_start, _ = _section_range(lines, sections, SELF_CHECK_HEADING, "SKILL.md")
+    refs_pos, refs_start, refs_end = _section_range(lines, sections, REFERENCES_HEADING, "SKILL.md")
+    modes_pos, _, _ = _section_range(lines, sections, FAILURE_MODES_HEADING, "SKILL.md")
+    sc_pos, _, _ = _section_range(lines, sections, SELF_CHECK_HEADING, "SKILL.md")
 
-    if not (standing_pos < ste_pos):
+    if not standing_pos < refs_pos < modes_pos < sc_pos:
         raise ValueError(
-            f"SKILL.md: `{STANDING_RULES_HEADING}` must precede `{STE_HEADING}` and `{SELF_CHECK_HEADING}`"
+            f"SKILL.md: `{STANDING_RULES_HEADING}` must precede `{REFERENCES_HEADING}`, "
+            f"`{FAILURE_MODES_HEADING}` and `{SELF_CHECK_HEADING}` in that order"
         )
-    if ste_pos > sc_pos:
-        raise ValueError(f"SKILL.md: `{STE_HEADING}` must precede `{SELF_CHECK_HEADING}`")
-    if ste_pos + 1 != sc_pos:
-        intervening = sections[ste_pos + 1][1]
+    if refs_pos + 1 != modes_pos:
         raise ValueError(
-            f"SKILL.md: `{STE_HEADING}` must immediately precede `{SELF_CHECK_HEADING}`, but `{intervening}` appears between them"
+            f"SKILL.md: `{REFERENCES_HEADING}` must immediately precede `{FAILURE_MODES_HEADING}`"
         )
     if sc_pos != len(sections) - 1:
         trailing = sections[sc_pos + 1][1]
@@ -410,16 +411,20 @@ def _compile_baseline_with_skill_body(communicate_dir: Path) -> tuple[str, str]:
             f"SKILL.md: `{SELF_CHECK_HEADING}` must be the final section, but `{trailing}` follows it"
         )
 
-    nested_headings = [
-        parsed[1]
-        for index, line in iter_lines_outside_code_fences(lines)
-        if ste_start < index < sc_start
-        for parsed in (_parse_atx_heading(line),)
-        if parsed is not None
-    ]
-    if nested_headings:
+    # Replacing the whole section must not silently drop another rule or reference.
+    pointers = [line.strip() for line in lines[refs_start + 1 : refs_end] if line.strip()]
+    for line in pointers:
+        if _parse_atx_heading(line):
+            raise ValueError(f"SKILL.md: unexpected heading `{line}` inside `{REFERENCES_HEADING}`")
+    if (
+        len(pointers) != 2
+        or not pointers[0].startswith("Read ")
+        or not pointers[1].startswith(f"- [{STE_REF_H1[2:]}]({STE_REF_REL_PATH.as_posix()})")
+        or sum(line.count("references/") for line in pointers) != 1
+    ):
         raise ValueError(
-            f"SKILL.md: unexpected heading `{nested_headings[0]}` inside `{STE_HEADING}` would be discarded during compilation"
+            f"SKILL.md: `{REFERENCES_HEADING}` must contain one line starting with `Read ` "
+            f"and one bullet linking only to `{STE_REF_REL_PATH}` as `{STE_REF_H1[2:]}`"
         )
 
     # Transform 1: Strip skill-only reload bullet inside `## Standing rules`.
@@ -450,11 +455,10 @@ def _compile_baseline_with_skill_body(communicate_dir: Path) -> tuple[str, str]:
     token_line_index = token_hits[0][0]
     lines[token_line_index] = lines[token_line_index].replace(RELOAD_SELF_CHECK_TOKEN, "", 1)
 
-    # Transform 3: Inline `ASD-STE100` rules between its heading and `## Self-check`.
-    sections = _find_section_boundaries(lines)
-    _, ste_start, _ = _section_range(lines, sections, STE_HEADING, "SKILL.md")
-    _, sc_start, _ = _section_range(lines, sections, SELF_CHECK_HEADING, "SKILL.md")
-    lines[ste_start + 1 : sc_start] = [""] + ste_rules + [""]
+    # Transform 3: Keep the expanded rules just before the style's self-check.
+    _, refs_start, refs_end = _section_range(lines, sections, REFERENCES_HEADING, "SKILL.md")
+    lines[sc_start:sc_start] = [STE_HEADING, "", *ste_rules, ""]
+    del lines[refs_start:refs_end]
 
     # Transform 4: Inline `ASD-STE100` check as the last checklist item under `## Self-check`.
     sections = _find_section_boundaries(lines)
@@ -485,8 +489,7 @@ def compile_baseline_body(communicate_dir: Path) -> str:
     Applies four deterministic, fail-closed transforms to `SKILL.md`'s body:
       1. Strip the single `- **Reload after truncation.** ` bullet inside `## Standing rules`.
       2. Strip the single `**Reload after truncation**, ` token inside `## Self-check`.
-      3. Inline `references/asd-ste100.md`'s rules between `## ASD-STE100 Simplified Technical English`
-         and `## Self-check`.
+      3. Remove `## Reference files` and inline `references/asd-ste100.md`'s rules before `## Self-check`.
       4. Replace the final `- [ ] **ASD-STE100:** ` line in `## Self-check` with the check bullet
          from `references/asd-ste100.md`'s `## Checks` section.
     """
