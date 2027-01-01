@@ -411,20 +411,24 @@ def _compile_baseline_with_skill_body(communicate_dir: Path) -> tuple[str, str]:
             f"SKILL.md: `{SELF_CHECK_HEADING}` must be the final section, but `{trailing}` follows it"
         )
 
-    # Replacing the whole section must not silently drop another rule or reference.
-    pointers = [line.strip() for line in lines[refs_start + 1 : refs_end] if line.strip()]
-    for line in pointers:
+    # The whole section is removed. Allow wrapping within either instruction, not extra instructions.
+    reference_lines = [line.strip() for line in lines[refs_start + 1 : refs_end]]
+    for line in reference_lines:
         if _parse_atx_heading(line):
             raise ValueError(f"SKILL.md: unexpected heading `{line}` inside `{REFERENCES_HEADING}`")
+    blocks = re.split(r"\n{2,}|\n(?=[-+*] )", "\n".join(reference_lines).strip())
+    pointers = [" ".join(block.split()) for block in blocks]
     if (
         len(pointers) != 2
         or not pointers[0].startswith("Read ")
         or not pointers[1].startswith(f"- [{STE_REF_H1[2:]}]({STE_REF_REL_PATH.as_posix()})")
-        or sum(line.count("references/") for line in pointers) != 1
+        or sum(block.count("references/") for block in pointers) != 1
+        # A dotted abbreviation such as e.g. can occur inside the instruction.
+        or any(re.search(r"(?:[!?]|(?<!\.\w)\.) ", block) for block in pointers)
     ):
         raise ValueError(
-            f"SKILL.md: `{REFERENCES_HEADING}` must contain one line starting with `Read ` "
-            f"and one bullet linking only to `{STE_REF_REL_PATH}` as `{STE_REF_H1[2:]}`"
+            f"SKILL.md: `{REFERENCES_HEADING}` must contain one sentence starting with `Read ` "
+            f"and one single-sentence bullet linking only to `{STE_REF_REL_PATH}` as `{STE_REF_H1[2:]}`"
         )
 
     # Transform 1: Strip skill-only reload bullet inside `## Standing rules`.
